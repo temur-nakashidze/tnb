@@ -1,0 +1,278 @@
+@import url("https://fonts.googleapis.com/css2?family=Geist:ital,wght@0,100..900;1,100..900&family=Google+Sans+Code:ital,wght,MONO@0,300..800,1;1,300..800,1&family=Noto+Sans+Georgian:wght@100..900&display=swap");
+@import "tailwindcss";
+@import "../../vendor/livewire/flux/dist/flux.css";
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
+@source '../../vendor/livewire/flux/stubs/**/*.blade.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans:
+        "Geist", "Noto Sans Georgian", "Instrument Sans", ui-sans-serif,
+        system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+        "Segoe UI Symbol", "Noto Color Emoji";
+    --font-mono: "Google Sans Code";
+
+    --color-zinc-50: var(--color-gray-50);
+    --color-zinc-100: var(--color-gray-100);
+    --color-zinc-200: var(--color-gray-200);
+    --color-zinc-300: var(--color-gray-300);
+    --color-zinc-400: var(--color-gray-400);
+    --color-zinc-500: var(--color-gray-500);
+    --color-zinc-600: var(--color-gray-600);
+    --color-zinc-700: var(--color-gray-700);
+    --color-zinc-800: var(--color-gray-800);
+    --color-zinc-900: var(--color-gray-900);
+    --color-zinc-950: var(--color-gray-950);
+
+    --color-dusty-grape-50: #f0eff5;
+    --color-dusty-grape-100: #e1dfec;
+    --color-dusty-grape-200: #c4bfd9;
+    --color-dusty-grape-300: #a69fc6;
+    --color-dusty-grape-400: #8980b3;
+    --color-dusty-grape-500: #6b609f;
+    --color-dusty-grape-600: #564d80;
+    --color-dusty-grape-700: #403960;
+    --color-dusty-grape-800: #2b2640;
+    --color-dusty-grape-900: #151320;
+    --color-dusty-grape-950: #0f0d16;
+
+    --color-accent-50: var(--color-dusty-grape-600);
+    --color-accent-100: var(--color-dusty-grape-600);
+    --color-accent-200: var(--color-dusty-grape-600);
+    --color-accent-300: var(--color-dusty-grape-600);
+    --color-accent-400: var(--color-dusty-grape-600);
+    --color-accent-500: var(--color-dusty-grape-600);
+    --color-accent-600: var(--color-dusty-grape-600);
+    --color-accent-700: var(--color-dusty-grape-600);
+    --color-accent-800: var(--color-dusty-grape-600);
+    --color-accent-900: var(--color-dusty-grape-600);
+    --color-accent-950: var(--color-dusty-grape-600);
+
+    --color-accent: var(--color-dusty-grape-600);
+    --color-accent-content: var(--color-dusty-grape-600);
+    --color-accent-foreground: var(--color-white);
+}
+
+@layer theme {
+    .dark {
+        --color-accent: var(--color-vintage-grape-600);
+        --color-accent-content: var(--color-vintage-grape-300);
+        --color-accent-foreground: var(--color-white);
+    }
+}
+
+@layer base {
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+}
+
+[data-flux-field]:not(ui-radio, ui-checkbox) {
+    @apply grid gap-2;
+}
+
+[data-flux-label] {
+    @apply !mb-0 !leading-tight;
+}
+
+[data-flux-sidebar-item] {
+    @apply py-5;
+}
+
+input:focus[data-flux-control],
+textarea:focus[data-flux-control],
+select:focus[data-flux-control] {
+    @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
+}
+
+[data-flux-field]:not(ui-radio, ui-checkbox) {
+    @apply grid gap-2;
+}
+
+[data-flux-label] {
+    @apply !mb-0 !leading-tight;
+}
+
+input:focus[data-flux-control],
+textarea:focus[data-flux-control],
+select:focus[data-flux-control] {
+    @apply outline-hidden ring-1 ring-zinc-500/10 inset-shadow-sm border-zinc-700/30  ring-offset-0 ring-offset-accent-foreground transition-colors;
+}
+
+input[data-flux-control],
+textarea[data-flux-control],
+select[data-flux-control] {
+    @apply inset-shadow-sm inset-shadow-zinc-700/5 dark:inset-shadow-zinc-950/20 border-t-zinc-800/15 shadow-zinc-700/5;
+}
+
+[data-flux-button] {
+    @apply cursor-pointer;
+}
+
+[data-flux-checkbox-buttons] {
+    @apply cursor-pointer;
+}
+[data-flux-menu-item] {
+    @apply text-zinc-700 transition-colors;
+}
+[data-flux-menu-item-icon] {
+    @apply transition-colors;
+}
+
+html.transitions-ready [data-flux-button] {
+    @apply transition-colors;
+}
+html.transitions-ready [data-flux-button] [data-flux-icon] {
+    @apply transition-opacity;
+}
+
+@layer components {
+    [data-flux-button] [data-flux-icon] {
+        @apply opacity-80;
+    }
+    [data-flux-button]:hover [data-flux-icon] {
+        @apply opacity-100;
+    }
+    [data-flux-modal-content] {
+        @apply bg-white/80! dark:bg-zinc-800/80! backdrop-blur-xs;
+    }
+}
+[data-flux-radio-segmented] {
+    @apply cursor-pointer;
+}
+
+[data-flux-menu],
+[data-flux-popover],
+[data-ui-context-menu],
+[data-flux-sidebar-collapsed-desktop] [data-nav-flyout] {
+    --flux-anim: 150ms;
+
+    opacity: 0;
+    translate: 0 -0.25rem;
+    scale: 0.97;
+    transform-origin: top;
+
+    transition:
+        opacity var(--flux-anim) ease-out,
+        translate var(--flux-anim) ease-out,
+        scale var(--flux-anim) ease-out,
+        display var(--flux-anim) allow-discrete,
+        overlay var(--flux-anim) allow-discrete;
+}
+
+[data-flux-menu]:popover-open,
+[data-flux-popover]:popover-open,
+[data-ui-context-menu]:popover-open,
+[data-flux-sidebar-collapsed-desktop] [data-nav-flyout]:popover-open {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+}
+
+[data-flux-modal] dialog {
+    @apply backdrop:bg-zinc-900/30 dark:backdrop:bg-black/50 backdrop:backdrop-blur-xs;
+}
+
+@starting-style {
+    [data-flux-menu]:popover-open,
+    [data-flux-popover]:popover-open,
+    [data-ui-context-menu]:popover-open,
+    [data-flux-sidebar-collapsed-desktop] [data-nav-flyout]:popover-open {
+        opacity: 0;
+        translate: 0 -0.25rem;
+        scale: 0.97;
+    }
+}
+/* :root makes these win over the package defaults, whatever the load order */
+:root .ec {
+    min-height: 500px;
+    max-height: 84vh;
+    box-shadow: 0 1px 2px 0 --alpha(var(--color-zinc-800) / 6%);
+    --ec-bg-color: var(--color-white);
+    --ec-text-color: var(--color-zinc-700);
+    --ec-border-color: var(--color-zinc-200);
+
+    --ec-button-text-color: var(--color-zinc-700);
+    --ec-button-active-bg-color: var(--color-zinc-100);
+    --ec-button-active-border-color: var(--color-zinc-200);
+    --ec-button-active-text-color: var(--color-zinc-900);
+
+    --ec-today-bg-color: var(--color-zinc-50);
+    --ec-highlight-color: var(--color-zinc-100);
+
+    --ec-event-bg-color: var(--color-accent);
+    --ec-event-text-color: var(--color-accent-foreground);
+}
+
+:root.dark .ec {
+    color-scheme: dark;
+
+    --ec-bg-color: var(--color-zinc-800);
+    --ec-text-color: var(--color-zinc-200);
+    --ec-border-color: var(--color-zinc-700);
+
+    --ec-button-bg-color: var(--color-zinc-700);
+    --ec-button-border-color: var(--color-zinc-600);
+    --ec-button-text-color: var(--color-white);
+    --ec-button-active-bg-color: var(--color-zinc-600);
+    --ec-button-active-border-color: var(--color-zinc-600);
+    --ec-button-active-text-color: var(--color-white);
+
+    --ec-today-bg-color: --alpha(var(--color-white) / 5%);
+    --ec-highlight-color: --alpha(var(--color-white) / 10%);
+}
+
+:root .ec .ec-button {
+    height: 2.5rem;
+    padding: 0 1rem;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-xs);
+}
+
+:root .ec .ec-button-group .ec-button:not(:first-child) {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+}
+
+:root .ec .ec-button-group .ec-button:not(:last-child) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+}
+
+:root .ec .ec-title {
+    font-size: var(--text-lg);
+    font-weight: 600;
+}
+
+:root .ec .ec-main {
+    border-radius: var(--radius-xl);
+}
+
+:root .ec .ec-event {
+    border-radius: var(--radius-sm);
+    padding: 2px 6px;
+}
+
+/* square day cells in month view */
+:root .ec.ec-day-grid .ec-day {
+    aspect-ratio: 3/2;
+}
+
+/* let the month grow to fit them */
+:root .ec.ec-month-view {
+    max-height: none;
+}
+
+/* \[:where(&)\]:size-4 {
+    @apply size-4;
+} */
