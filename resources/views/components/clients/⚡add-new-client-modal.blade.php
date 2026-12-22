@@ -3,13 +3,7 @@
 use Livewire\Attributes\On;
 use Livewire\Component;
 
-new class extends Component
-{
-    public function mount()
-    {
-        $this->open();
-    }
-
+new class extends Component {
     #[On('open-add-new-client')]
     public function open(): void
     {
