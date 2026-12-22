@@ -15,29 +15,29 @@
 
         <flux:sidebar.nav>
             <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
-                {{ __('Dashboard') }}
+                {{ __('nav.dashboard') }}
             </flux:sidebar.item>
             <flux:sidebar.item icon="calendar-dots-ph" badge="12" badge:color="primary" :href="route('appointments.index')"
                 :current="request()->routeIs('appointments')" wire:navigate>
-                {{ __('Calendar') }}
+                {{ __('nav.calendar') }}
             </flux:sidebar.item>
             <flux:sidebar.item icon="users-ph" :href="route('clients.index')" :current="request()->routeIs('clients.index')" wire:navigate>
-                {{ __('Clients') }}
+                {{ __('nav.clients') }}
             </flux:sidebar.item>
             <flux:sidebar.item icon="sparkle-ph" :href="route('services')" :current="request()->routeIs('services')" wire:navigate>
-                {{ __('Services') }}
+                {{ __('nav.services') }}
             </flux:sidebar.item>
             <flux:sidebar.item icon="syringe-ph" :href="route('inventory.index')" :current="request()->routeIs('inventory')" wire:navigate>
-                {{ __('Inventory') }}
+                {{ __('nav.inventory') }}
             </flux:sidebar.item>
             <flux:sidebar.item icon="package-ph" :href="route('purchases.index')" :current="request()->routeIs('purchases')" wire:navigate>
-                {{ __('Purchases') }}
+                {{ __('nav.purchases') }}
             </flux:sidebar.item>
             <flux:sidebar.item icon="cash-register-ph" :href="route('finances.index')" :current="request()->routeIs('finances')" wire:navigate>
-                {{ __('Finances') }}
+                {{ __('nav.finances') }}
             </flux:sidebar.item>
             <flux:sidebar.item icon="chart-bar-ph" :href="route('reports')" :current="request()->routeIs('reports')" wire:navigate>
-                {{ __('Reports') }}
+                {{ __('nav.reports') }}
             </flux:sidebar.item>
         </flux:sidebar.nav>
 
@@ -73,7 +73,7 @@
 
                 <flux:menu.radio.group>
                     <flux:menu.item :href="route('profile.edit')" icon="cog" wire:navigate>
-                        {{ __('Settings') }}
+                        {{ __('nav.settings') }}
                     </flux:menu.item>
                 </flux:menu.radio.group>
 
@@ -83,7 +83,7 @@
                     @csrf
                     <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle"
                         class="w-full cursor-pointer" data-test="logout-button">
-                        {{ __('Log out') }}
+                        {{ __('nav.logout') }}
                     </flux:menu.item>
                 </form>
             </flux:menu>

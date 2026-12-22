@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\LocaleController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth'])->group(function () {
+    Route::post('locale', [LocaleController::class, 'update'])->name('locale.update');
     Route::redirect('/', '/dashboard')->name('home');
     Route::livewire('dashboard', 'pages::dashboard.index')->name('dashboard');
     Route::prefix('clients')->name('clients.')->group(function () {

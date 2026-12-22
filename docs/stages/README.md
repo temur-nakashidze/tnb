@@ -33,7 +33,7 @@ Questions: <list or none>
 
 ## Status board
 
-**Current step: 1.1** (update after each approval)
+**Current step: 1.3** (update after each approval)
 
 Legend: `[ ]` todo · `[~]` awaiting approval · `[x]` approved
 
@@ -44,9 +44,9 @@ Legend: `[ ]` todo · `[~]` awaiting approval · `[x]` approved
 
 ### 01 — Foundation (`01-foundation.md`)
 
-- [~] 1.1 Single-operator authentication
-- [ ] 1.2 Localisation en/ka
-- [ ] 1.3 Money, currency and timezone
+- [x] 1.1 Single-operator authentication
+- [x] 1.2 Localisation en/ka
+- [~] 1.3 Money, currency and timezone
 - [ ] 1.4 App shell and shared UI states
 - [ ] 1.5 Settings page
 

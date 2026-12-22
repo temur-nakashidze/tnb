@@ -20,8 +20,25 @@
         <flux:menu.separator />
         <flux:menu.radio.group>
             <flux:menu.item :href="route('profile.edit')" icon="cog" wire:navigate>
-                {{ __('Settings') }}
+                {{ __('nav.settings') }}
             </flux:menu.item>
+            <flux:menu.separator />
+            @foreach (\App\Enums\Locale::cases() as $localeOption)
+                <form method="POST" action="{{ route('locale.update') }}" class="w-full">
+                    @csrf
+                    <input type="hidden" name="locale" value="{{ $localeOption->value }}">
+                    <flux:menu.item
+                        as="button"
+                        type="submit"
+                        class="w-full cursor-pointer"
+                        :icon="app()->getLocale() === $localeOption->value ? 'check' : null"
+                        data-test="locale-switch-{{ $localeOption->value }}"
+                    >
+                        {{ $localeOption->label() }}
+                    </flux:menu.item>
+                </form>
+            @endforeach
+            <flux:menu.separator />
             <form method="POST" action="{{ route('logout') }}" class="w-full">
                 @csrf
                 <flux:menu.item
@@ -31,7 +48,7 @@
                     class="w-full cursor-pointer"
                     data-test="logout-button"
                 >
-                    {{ __('Log out') }}
+                    {{ __('nav.logout') }}
                 </flux:menu.item>
             </form>
         </flux:menu.radio.group>
