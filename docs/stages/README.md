@@ -33,18 +33,18 @@ Questions: <list or none>
 
 ## Status board
 
-**Current step: 0.2** (update after each approval)
+**Current step: 1.1** (update after each approval)
 
 Legend: `[ ]` todo · `[~]` awaiting approval · `[x]` approved
 
 ### 00 — Inspection (`00-inspection.md`)
 
 - [x] 0.1 Inspect repo and report
-- [~] 0.2 Confirm plan and schema adjustments
+- [x] 0.2 Confirm plan and schema adjustments
 
 ### 01 — Foundation (`01-foundation.md`)
 
-- [ ] 1.1 Single-operator authentication
+- [~] 1.1 Single-operator authentication
 - [ ] 1.2 Localisation en/ka
 - [ ] 1.3 Money, currency and timezone
 - [ ] 1.4 App shell and shared UI states

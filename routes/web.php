@@ -2,9 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
-
 Route::middleware(['auth'])->group(function () {
+    Route::redirect('/', '/dashboard')->name('home');
     Route::livewire('dashboard', 'pages::dashboard.index')->name('dashboard');
     Route::prefix('clients')->name('clients.')->group(function () {
         Route::livewire('/', 'pages::clients.index')->name('index');
