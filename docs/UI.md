@@ -21,6 +21,7 @@ Existing screens and reusable components (recorded in step 0.1; update when UI i
 - `resources/views/components/auth-header.blade.php`
 - `resources/views/components/auth-session-status.blade.php`
 - `resources/views/components/desktop-user-menu.blade.php`
+- `resources/views/components/empty-state.blade.php` — empty state with icon, title, description, optional action
 - `resources/views/components/info-card.blade.php`
 - `resources/views/components/page-header.blade.php`
 - `resources/views/components/passkey-registration.blade.php`
@@ -35,7 +36,7 @@ Existing screens and reusable components (recorded in step 0.1; update when UI i
 - `resources/views/components/appointments/⚡create-appointment-modal.blade.php` — Livewire 4 SFC modal
 - `resources/views/components/clients/⚡add-new-client-modal.blade.php` — Livewire 4 SFC modal
 
-Note: `resources/views/flux/*` holds published Flux UI v2 components (not listed individually).
+Note: `resources/views/flux/*` holds published Flux UI v2 components (not listed individually). Confirm dialogs use `flux:modal` directly; loading states use `flux:skeleton`.
 
 ## Page Screens (Livewire 4 SFCs & Blade)
 
@@ -45,11 +46,11 @@ Note: `resources/views/flux/*` holds published Flux UI v2 components (not listed
 - Services: `resources/views/pages/services/⚡index.blade.php` (`services.index` + duplicate `services`), `resources/views/pages/services/⚡show.blade.php` (`services.show`, hardcoded `/1`), `resources/views/pages/services/⚡edit.blade.php` (`services.edit`, hardcoded `/1/edit`)
 - Inventory: `resources/views/pages/inventory/⚡index.blade.php` (`inventory.index`), `resources/views/pages/inventory/⚡show.blade.php` (`inventory.show`, hardcoded `/1`)
 - Purchases: `resources/views/pages/purchases/⚡index.blade.php` (`purchases.index`)
-- Suppliers: `resources/views/pages/supliers/⚡index.blade.php` (typo folder `supliers`, unrouted)
+- Suppliers: `resources/views/pages/suppliers/⚡index.blade.php` (`suppliers.index`)
 - Finances: `resources/views/pages/finances/⚡index.blade.php` (`finances.index`)
 - Reports: `resources/views/pages/reports/⚡index.blade.php` (`reports`)
 - Auth: `resources/views/pages/auth/{login,register,forgot-password,reset-password,confirm-password,two-factor-challenge,verify-email}.blade.php`
-- Settings: `resources/views/pages/settings/layout.blade.php`, `⚡profile`, `⚡appearance`, `⚡security`, `⚡delete-user-form`, `⚡delete-user-modal`, `⚡two-factor-setup-modal`, `two-factor/⚡recovery-codes`
+- Settings: `resources/views/pages/settings/layout.blade.php`, `⚡profile`, `⚡preferences`, `⚡appearance`, `⚡security`, `⚡delete-user-form`, `⚡delete-user-modal`, `⚡two-factor-setup-modal`, `two-factor/⚡recovery-codes`
 - Public welcome: `resources/views/welcome.blade.php` (`home`)
 
 ## Styling & JS Assets

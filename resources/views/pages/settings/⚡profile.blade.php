@@ -4,6 +4,7 @@ use App\Concerns\ProfileValidationRules;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
@@ -79,6 +80,28 @@ new #[Title('Profile settings')] class extends Component {
         return ! Auth::user() instanceof MustVerifyEmail
             || (Auth::user() instanceof MustVerifyEmail && Auth::user()->hasVerifiedEmail());
     }
+
+    #[Computed]
+    public function backupInfo(): array
+    {
+        $dbPath = database_path('database.sqlite');
+        $dbSize = file_exists($dbPath) ? round(filesize($dbPath) / 1024, 1) . ' KB' : 'N/A';
+
+        $lastMigration = DB::table('migrations')->latest('batch')->first();
+        $lastMigrationName = $lastMigration?->migration ?? 'none';
+        $lastMigrationBatch = $lastMigration?->batch ?? 'none';
+
+        $diskFree = round(disk_free_space('.') / 1024 / 1024 / 1024, 2) . ' GB';
+        $diskTotal = round(disk_total_space('.') / 1024 / 1024 / 1024, 2) . ' GB';
+
+        return [
+            'database_size' => $dbSize,
+            'last_migration' => $lastMigrationName,
+            'last_migration_batch' => $lastMigrationBatch,
+            'disk_free' => $diskFree,
+            'disk_total' => $diskTotal,
+        ];
+    }
 }; ?>
 
 <section class="w-full">
@@ -125,5 +148,29 @@ new #[Title('Profile settings')] class extends Component {
         @if ($this->showDeleteUser)
             <livewire:pages::settings.delete-user-form />
         @endif
+    </x-pages::settings.layout>
+
+    {{-- Backup info section --}}
+    <x-pages::settings.layout :heading="__('Backup info')" :subheading="__('System information for backup and recovery reference')">
+        <flux:card class="mt-6">
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <flux:text variant="muted" size="sm">{{ __('Database size') }}</flux:text>
+                    <flux:text class="font-mono">{{ $backupInfo['database_size'] }}</flux:text>
+                </div>
+                <div>
+                    <flux:text variant="muted" size="sm">{{ __('Last migration') }}</flux:text>
+                    <flux:text class="font-mono truncate">{{ $backupInfo['last_migration'] }}</flux:text>
+                </div>
+                <div>
+                    <flux:text variant="muted" size="sm">{{ __('Migration batch') }}</flux:text>
+                    <flux:text class="font-mono">{{ $backupInfo['last_migration_batch'] }}</flux:text>
+                </div>
+                <div>
+                    <flux:text variant="muted" size="sm">{{ __('Disk space') }}</flux:text>
+                    <flux:text class="font-mono">{{ $backupInfo['disk_free'] }} / {{ $backupInfo['disk_total'] }}</flux:text>
+                </div>
+            </div>
+        </flux:card>
     </x-pages::settings.layout>
 </section>

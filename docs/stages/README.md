@@ -33,7 +33,7 @@ Questions: <list or none>
 
 ## Status board
 
-**Current step: 1.3** (update after each approval)
+**Current step: 1.5** (update after each approval)
 
 Legend: `[ ]` todo · `[~]` awaiting approval · `[x]` approved
 
@@ -46,9 +46,9 @@ Legend: `[ ]` todo · `[~]` awaiting approval · `[x]` approved
 
 - [x] 1.1 Single-operator authentication
 - [x] 1.2 Localisation en/ka
-- [~] 1.3 Money, currency and timezone
-- [ ] 1.4 App shell and shared UI states
-- [ ] 1.5 Settings page
+- [x] 1.3 Money, currency and timezone
+- [x] 1.4 App shell and shared UI states
+- [~] 1.5 Settings page
 
 ### 02 — Clients (`02-clients.md`)
 

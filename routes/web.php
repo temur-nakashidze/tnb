@@ -23,6 +23,7 @@ Route::middleware(['auth'])->group(function () {
     Route::livewire('inventory', 'pages::inventory.index')->name('inventory.index');
     Route::livewire('inventory/1', 'pages::inventory.show')->name('inventory.show');
     Route::livewire('purchases', 'pages::purchases.index')->name('purchases.index');
+    Route::livewire('suppliers', 'pages::suppliers.index')->name('suppliers.index');
     Route::livewire('finances', 'pages::finances.index')->name('finances.index');
     Route::livewire('reports', 'pages::reports.index')->name('reports');
 });

@@ -39,6 +39,9 @@
             <flux:sidebar.item icon="chart-bar-ph" :href="route('reports')" :current="request()->routeIs('reports')" wire:navigate>
                 {{ __('nav.reports') }}
             </flux:sidebar.item>
+            <flux:sidebar.item icon="cog" :href="route('profile.edit')" :current="request()->routeIs('settings.*')" wire:navigate>
+                {{ __('nav.settings') }}
+            </flux:sidebar.item>
         </flux:sidebar.nav>
 
         <flux:spacer />
