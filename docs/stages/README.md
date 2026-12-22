@@ -33,14 +33,14 @@ Questions: <list or none>
 
 ## Status board
 
-**Current step: 0.1** (update after each approval)
+**Current step: 0.2** (update after each approval)
 
 Legend: `[ ]` todo · `[~]` awaiting approval · `[x]` approved
 
 ### 00 — Inspection (`00-inspection.md`)
 
-- [~] 0.1 Inspect repo and report
-- [ ] 0.2 Confirm plan and schema adjustments
+- [x] 0.1 Inspect repo and report
+- [~] 0.2 Confirm plan and schema adjustments
 
 ### 01 — Foundation (`01-foundation.md`)
 
