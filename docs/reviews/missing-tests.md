@@ -28,6 +28,7 @@
 - **File and lines:** `app/Actions/Appointments/SyncAppointmentSchedule.php:12-29`; no corresponding test exists under `tests/`.
 - **Reproduce:** Search the test suite for `SyncAppointmentSchedule`, Zap schedule creation, or appointment schedule records; there are no matches. Create, edit, cancel, complete, and delete paths call this action, but no test verifies the schedule is created, updated, or removed.
 - **Smallest fix:** Add focused feature coverage using the installed Zap APIs for scheduled appointment creation/update and status transitions that remove schedules. Include the action’s relevant failure path if supported by the package contract.
+- **Phase 2:** Added feature tests for localized schedule creation, replacement on update, cancellation removal, and explicit removal. Both schedule-sync tests pass.
 
 ## Baseline
 
