@@ -36,6 +36,7 @@ Phase 1 identified 10 high, 10 medium, and 1 low finding. One high finding about
 - [x] UI and translations: added English/Georgian catalog keys and replaced the reported finance, two-factor, recovery-code, and required-badge literals. Translation parity passed; Pint passed. Full suite remains 234 passed, 3 failed, 0 errors, 2 skipped.
 - [x] Performance: purchasing inventory report batch-loads stock movements. Purchasing report tests passed (7); Pint passed. Full suite: 235 passed, 3 failed, 0 errors, 2 skipped; the remaining failures are dashboard assertions.
 - [x] Performance: expense history is paginated, with full-history count and decimal-safe total. Expense tests passed (6); Pint passed. Full suite: 236 passed, 3 failed, 0 errors, 2 skipped; remaining failures are dashboard assertions.
+- [x] UI: service edit route opens the existing editor for the requested service instead of the static sample page. Service tests passed (6); Pint passed. Full suite: 237 passed, 3 failed, 0 errors, 2 skipped.
 - Commits: `a892d46` payment allocation ownership; `f78ef9e` refund ownership; `c131de5` flexible appointment charge decision; `62cea96` EUR-only currency validation; `0944cd0` stock reversal integrity; `5fba5f7` calendar test contract; `7889938` appointment timezone assertions; `1758d40` email verification.
 - Withdrawn after clarification: charge allocations may exceed the current/default appointment charge; the excess remains a charge, not an automatic tip.
-- Remaining actionable findings: 10.
+- Remaining actionable findings: 9.

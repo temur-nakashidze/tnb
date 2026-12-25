@@ -51,7 +51,7 @@ new class extends Component
 <div class="space-y-8">
     <x-page-header title="{{ $service->name }}">
         <x-slot:actions>
-            <flux:button href="{{ route('services.index') }}" icon="arrow-left">{{ __('common.back') }}</flux:button>
+            <flux:button href="{{ route('services') }}" icon="arrow-left">{{ __('common.back') }}</flux:button>
             <flux:button variant="primary" icon="pencil-square" href="{{ route('services.edit', $service) }}">
                 {{ __('services.edit') }}
             </flux:button>

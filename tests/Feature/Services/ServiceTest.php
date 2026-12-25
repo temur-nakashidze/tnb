@@ -2,6 +2,7 @@
 
 use App\Models\Service;
 use App\Models\ServiceCategory;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 
@@ -55,6 +56,20 @@ test('a service can be created and edited', function () {
     expect($service->fresh()->name)->toBe('Updated lip filler')
         ->and($service->fresh()->default_price)->toBe('190.00')
         ->and($service->fresh()->currency)->toBe('EUR');
+});
+
+test('service edit route opens the existing editor for that service', function () {
+    $service = Service::factory()->create(['name' => 'Real service']);
+    $this->actingAs(User::factory()->create());
+
+    $response = $this->get(route('services.edit', $service));
+
+    $response->assertRedirect(route('services', ['edit' => $service->id]));
+
+    $this->get(route('services', ['edit' => $service->id]))
+        ->assertOk()
+        ->assertSee(__('services.edit_service'))
+        ->assertSee('Real service');
 });
 
 test('a service can be deactivated and reactivated', function () {

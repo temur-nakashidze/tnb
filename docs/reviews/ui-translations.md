@@ -9,6 +9,7 @@
 - **Docs reference:** [Laravel 13 localization](https://laravel.com/docs/13.x/localization) and Laravel Boost’s version-specific search confirm user-facing strings should resolve through translation files. The route and screen behavior were verified in the project source.
 - **Reproduce:** Open the registered `services.edit` route for a real service. The page shows the fixed “Li” title and sample “Lip Filler” data regardless of the requested service ID.
 - **Smallest fix:** Wire this existing screen to the requested service and its existing edit Actions/Queries, or route users to the already functional service screen until this screen is complete. Do not retain sample data in the production route.
+- **Phase 2:** The edit route now redirects to the existing services screen with the requested service selected, and the existing edit modal opens. The dead sample screen is no longer served by this route; the service detail back link uses the registered services route. Feature tests cover the redirect and selected editor.
 
 ### Medium — User-facing strings bypass the English and Georgian catalogs
 

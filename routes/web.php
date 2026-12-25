@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\ClientPhotoController;
 use App\Http\Controllers\LocaleController;
+use App\Models\Service;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth'])->group(function () {
@@ -17,7 +19,9 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix('services')->name('services.')->group(function () {
         Route::livewire('/', 'pages::services.index')->name('index');
         Route::livewire('{service}', 'pages::services.show')->whereNumber('service')->name('show');
-        Route::livewire('{service}/edit', 'pages::services.edit')->whereNumber('service')->name('edit');
+        Route::get('{service}/edit', function (Service $service): RedirectResponse {
+            return to_route('services', ['edit' => $service->id]);
+        })->whereNumber('service')->name('edit');
     });
     Route::livewire('appointments', 'pages::appointments.index')->name('appointments.index');
     Route::livewire('appointments/{appointment}', 'pages::appointments.show')->whereNumber('appointment')->name('appointments.show');

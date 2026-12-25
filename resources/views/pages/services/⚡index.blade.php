@@ -53,6 +53,14 @@ new class extends Component
     public function mount(): void
     {
         $this->loadRecords();
+
+        $validated = validator(['edit' => request()->query('edit')], [
+            'edit' => ['nullable', 'integer', 'exists:services,id'],
+        ])->validate();
+
+        if (isset($validated['edit'])) {
+            $this->openServiceModal((int) $validated['edit']);
+        }
     }
 
     public function updatedSearch(): void
