@@ -4,6 +4,7 @@ use App\Actions\Appointments\UpdateAppointment;
 use App\Models\Appointment;
 use App\Models\AppointmentService;
 use App\Models\Client;
+use App\Support\LocalTime;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
@@ -31,7 +32,10 @@ test('an appointment can be edited: date, time and final charge', function () {
         'services' => [],
     ]);
 
-    expect($appointment->fresh()->starts_at->format('Y-m-d H:i'))->toBe('2026-12-26 11:00')
+    $storedStart = $appointment->fresh()->starts_at;
+
+    expect($storedStart->format('Y-m-d H:i'))->toBe('2026-12-26 07:00')
+        ->and(LocalTime::toLocal($storedStart)->format('Y-m-d H:i'))->toBe('2026-12-26 11:00')
         ->and($appointment->fresh()->final_charge)->toBe('180.00')
         ->and($appointment->fresh()->notes)->toBe('Updated notes');
 });

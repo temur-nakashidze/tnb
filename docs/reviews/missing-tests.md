@@ -14,6 +14,7 @@
 - **File and line:** `tests/Feature/AppointmentEditTest.php:24-36`
 - **Reproduce:** Run `php artisan test --compact`; the test expects the stored timestamp to format as local `11:00`, while the action converts the supplied local time to UTC and the assertion sees `07:00`.
 - **Smallest fix:** Add an assertion for the stored UTC timestamp and a separate assertion for the localized display time under the configured timezone. Confirm the intended input contract before changing application behavior.
+- **Phase 2:** Updated the regression test to assert the stored UTC value and the configured local-time value separately. The test passes without changing appointment behavior.
 
 ### High — Unverified-user route behavior has a failing regression test
 
