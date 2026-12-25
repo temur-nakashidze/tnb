@@ -61,4 +61,9 @@ class PurchaseIndexQuery
             ->with(['supplier', 'items.product', 'payments'])
             ->find($purchaseId);
     }
+
+    public function purchaseWithPayments(int $purchaseId): Purchase
+    {
+        return Purchase::query()->with('payments')->findOrFail($purchaseId);
+    }
 }

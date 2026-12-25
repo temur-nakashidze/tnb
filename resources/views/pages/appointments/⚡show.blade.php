@@ -8,9 +8,9 @@ use App\Actions\Payments\RecordClientPayment;
 use App\Livewire\Forms\AppointmentPaymentForm;
 use App\Livewire\Forms\AppointmentEditForm;
 use App\Models\Appointment;
-use App\Models\Product;
-use App\Models\StockMovement;
 use App\Queries\Reports\DebtsQuery;
+use App\Queries\Inventory\InventoryQuery;
+use App\Queries\Inventory\StockQuery;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -48,11 +48,7 @@ new class extends Component
     {
         $this->appointment = $appointment->load(['client', 'services.materials.product', 'allocations.payment']);
         $this->recomputeFinancials();
-        $this->allProducts = Product::query()->where('is_active', true)->orderBy('name')->get()->map(fn (Product $p): array => [
-            'id' => $p->id,
-            'name' => $p->name,
-            'unit' => $p->unit === 'custom' ? ($p->custom_unit ?: 'custom') : $p->unit,
-        ])->all();
+        $this->allProducts = app(InventoryQuery::class)->activeProductOptions();
         $this->services = $this->appointment->services->map(fn ($s): array => [
             'id' => $s->id,
             'name_snapshot' => $s->name_snapshot,
@@ -363,14 +359,7 @@ new class extends Component
             return '0';
         }
 
-        $balance = StockMovement::query()
-            ->where('product_id', $productId)
-            ->orderBy('occurred_at')
-            ->orderBy('id')
-            ->get()
-            ->reduce(fn (string $carry, StockMovement $movement): string => bcadd($carry, (string) $movement->quantity, 3), '0');
-
-        return rtrim(rtrim($balance, '0'), '.') ?: '0';
+        return app(StockQuery::class)->quantityForProduct($productId);
     }
 };
 ?>
@@ -474,7 +463,9 @@ new class extends Component
                         </flux:table.cell>
                         <flux:table.cell align="end" class="font-mono">
                             @forelse ($service['materials'] as $material)
-                                {{ $material['planned_quantity'] }} {{ $material['unit_snapshot'] }} {{ $material['product_name'] }}<br>
+                                <span wire:key="service-material-{{ $service['id'] }}-{{ $loop->index }}">
+                                    {{ $material['planned_quantity'] }} {{ $material['unit_snapshot'] }} {{ $material['product_name'] }}<br>
+                                </span>
                             @empty
                                 {{ __('appointments.no_materials') }}
                             @endforelse
@@ -671,7 +662,7 @@ new class extends Component
                                         <flux:select wire:model="completionMaterials.{{ $index }}.product_id">
                                             <flux:select.option value="">{{ __('appointments.select_service') }}</flux:select.option>
                                             @foreach ($allProducts as $product)
-                                                <flux:select.option value="{{ $product['id'] }}">{{ $product['name'] }}</flux:select.option>
+                                                <flux:select.option wire:key="completion-product-{{ $product['id'] }}" value="{{ $product['id'] }}">{{ $product['name'] }}</flux:select.option>
                                             @endforeach
                                         </flux:select>
                                         <flux:error name="completionMaterials.{{ $index }}.product_id" />

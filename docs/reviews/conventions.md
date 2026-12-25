@@ -2,6 +2,8 @@
 
 Versions checked: Laravel 13.45.0, Livewire 4.4.11. Review scope: application Actions, Queries, Models, routes, and first-party Livewire components/views. Laravel Boost documentation was searched for the installed versions before assessing framework patterns.
 
+Follow-up: remediation for the findings below has been applied. Tests were not run.
+
 ## Real bugs
 
 ### Appointment credit applied is reported incorrectly
@@ -67,3 +69,12 @@ Versions checked: Laravel 13.45.0, Livewire 4.4.11. Review scope: application Ac
 - Validation is generally performed with Laravel or Livewire validation rules; write use cases are mostly in `app/Actions`, with multi-row writes wrapped in `DB::transaction()`.
 - Model relationships and Laravel 13 `casts()` methods are present across the domain models. No `env()` calls were found in `app`, `routes`, or first-party views.
 - Several frequently rendered list loops already have stable keys. The findings above are the exceptions found in the inspected screens.
+
+## Follow-up changes
+
+- Appointment detail now gets credit applied, refunds, and remaining debt from the shared debt query.
+- Dashboard debt reuses its eager-loaded appointment set, and dashboard/inventory stock totals read movements in bulk.
+- Purchase history is paginated and computed; inventory products are computed. Purchase and appointment forms use Livewire Form objects.
+- Client, service, inventory, and purchase reads used by the reviewed screens now go through Queries. Server-selected record IDs are locked.
+- All first-party `@foreach` and `@forelse` loops have a `wire:key` on their repeated item.
+- New Query and Form classes passed Pint and `php -l`; tests were not run.

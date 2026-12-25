@@ -24,7 +24,7 @@
             </flux:menu.item>
             <flux:menu.separator />
             @foreach (\App\Enums\Locale::cases() as $localeOption)
-                <form method="POST" action="{{ route('locale.update') }}" class="w-full">
+                <form wire:key="locale-menu-{{ $localeOption->value }}" method="POST" action="{{ route('locale.update') }}" class="w-full">
                     @csrf
                     <input type="hidden" name="locale" value="{{ $localeOption->value }}">
                     <flux:menu.item

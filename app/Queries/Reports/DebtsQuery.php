@@ -59,11 +59,12 @@ class DebtsQuery
         return $debt;
     }
 
-    public function totalClientDebt(): string
+    /** @param  Collection<int, Appointment>  $appointments */
+    public function totalAppointmentDebt(Collection $appointments): string
     {
         $debt = '0.00';
 
-        foreach (Appointment::query()->with(['allocations.refunds', 'creditMovements'])->get() as $appointment) {
+        foreach ($appointments as $appointment) {
             $debt = bcadd($debt, $this->appointmentDebt($appointment)['debt'], 2);
         }
 

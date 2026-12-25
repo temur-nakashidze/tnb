@@ -9,7 +9,12 @@ class StockQuery
 {
     public function currentQuantity(Product $product): string
     {
-        return $this->quantities([$product->id])[$product->id];
+        return $this->quantityForProduct($product->id);
+    }
+
+    public function quantityForProduct(int $productId): string
+    {
+        return $this->quantities([$productId])[$productId];
     }
 
     /**

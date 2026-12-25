@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\Service as ServiceModel;
-use App\Models\ServiceCategory;
 use App\Models\Product;
 use App\Queries\Services\ServiceQuery;
 use Livewire\Attributes\Locked;
@@ -104,7 +103,7 @@ new class extends Component
 
         if ($serviceId) {
             $service = app(ServiceQuery::class)->findWithMaterials($serviceId);
-            $this->materialRows = $service->materials()->with('product')->get()->map(fn ($material): array => [
+            $this->materialRows = $service->materials->map(fn ($material): array => [
                 'product_id' => $material->product_id,
                 'default_quantity' => $material->default_quantity,
             ])->all();

@@ -172,7 +172,7 @@ new class extends Component
 
     <div class="space-y-4">
         @forelse ($receivables() as $receivable)
-            <flux:card variant="filled" body="inset">
+            <flux:card wire:key="receivable-appointment-{{ $receivable['appointment_id'] }}" variant="filled" body="inset">
                 <flux:card.header>
                     <flux:card.heading size="lg" class="flex items-center gap-4">
                         {{ $receivable['client_name'] }}

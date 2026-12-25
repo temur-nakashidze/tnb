@@ -4,6 +4,8 @@ use App\Livewire\Forms\PurchaseEntryForm;
 use App\Livewire\Forms\SupplierPaymentForm;
 use App\Models\Purchase;
 use App\Queries\Purchases\PurchaseIndexQuery;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
@@ -72,19 +74,19 @@ new class extends Component
     }
 
     #[Computed]
-    public function purchases()
+    public function purchases(): LengthAwarePaginator
     {
         return app(PurchaseIndexQuery::class)->purchases();
     }
 
     #[Computed]
-    public function suppliers()
+    public function suppliers(): Collection
     {
         return app(PurchaseIndexQuery::class)->activeSuppliers();
     }
 
     #[Computed]
-    public function products()
+    public function products(): Collection
     {
         return app(PurchaseIndexQuery::class)->activeProducts();
     }
@@ -123,7 +125,7 @@ new class extends Component
     public function openPaymentModal(int $purchaseId): void
     {
         $this->paymentPurchaseId = $purchaseId;
-        $purchase = Purchase::with('payments')->findOrFail($purchaseId);
+        $purchase = app(PurchaseIndexQuery::class)->purchaseWithPayments($purchaseId);
         $payable = app(SupplierPayableQuery::class)->purchasePayable($purchase);
         $this->paymentForm->fill([
             'amount' => bccomp($payable, '0', 2) > 0 ? $payable : '0',
@@ -401,7 +403,7 @@ new class extends Component
                     <div>
                         <flux:heading size="sm">{{ __('purchases.payment_history') }}</flux:heading>
                         @forelse ($detail->payments as $payment)
-                            <div class="flex justify-between py-2 border-b border-zinc-100 dark:border-zinc-800">
+                            <div wire:key="supplier-payment-{{ $payment->id }}" class="flex justify-between py-2 border-b border-zinc-100 dark:border-zinc-800">
                                 <flux:text>{{ $payment->paid_on->format('d M Y') }}</flux:text>
                                 <flux:text class="font-mono">€{{ $payment->amount }}</flux:text>
                             </div>

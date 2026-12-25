@@ -3,6 +3,7 @@
 namespace App\Queries\Inventory;
 
 use App\Models\Product;
+use App\Models\ProductCategory;
 use App\Models\StockCostLayer;
 use App\Models\StockMovement;
 use Illuminate\Database\Eloquent\Collection;
@@ -74,6 +75,37 @@ class InventoryQuery
         }
 
         return $products;
+    }
+
+    /** @return Collection<int, ProductCategory> */
+    public function categories(): Collection
+    {
+        return ProductCategory::query()->orderBy('name')->get();
+    }
+
+    /** @return array<int, array{id: int, name: string, unit: string}> */
+    public function activeProductOptions(): array
+    {
+        return Product::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get()
+            ->map(fn (Product $product): array => [
+                'id' => $product->id,
+                'name' => $product->name,
+                'unit' => $product->unit === 'custom' ? ($product->custom_unit ?: 'custom') : $product->unit,
+            ])
+            ->all();
+    }
+
+    public function findProduct(int $productId): Product
+    {
+        return Product::query()->findOrFail($productId);
+    }
+
+    public function findCategory(int $categoryId): ProductCategory
+    {
+        return ProductCategory::query()->findOrFail($categoryId);
     }
 
     public function ledger(Product $product): array

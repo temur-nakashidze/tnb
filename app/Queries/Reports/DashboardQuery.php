@@ -44,9 +44,12 @@ class DashboardQuery
         [$start, $end, $periodLabel] = $this->periodBounds($period, $dateFrom, $dateTo, $now, $timezone);
 
         $debtQuery = app(DebtsQuery::class);
+        $appointments = Appointment::query()
+            ->with(['client', 'allocations.refunds', 'creditMovements'])
+            ->get();
 
         // Right-now values
-        $clientDebt = $debtQuery->totalClientDebt();
+        $clientDebt = $debtQuery->totalAppointmentDebt($appointments);
 
         $supplierDebt = '0.00';
         $upcomingSupplierPayments = new Collection;
@@ -86,10 +89,6 @@ class DashboardQuery
         $tips = '0.00';
         $appointmentCount = 0;
         $recentTransactions = new Collection;
-
-        $appointments = Appointment::query()
-            ->with(['client', 'allocations.refunds', 'creditMovements'])
-            ->get();
 
         foreach ($appointments as $appointment) {
             $appointmentStartsAt = $appointment->starts_at;
@@ -221,5 +220,4 @@ class DashboardQuery
 
         return $dt >= $start && $dt <= $end;
     }
-
 }

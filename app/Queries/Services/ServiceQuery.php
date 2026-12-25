@@ -2,8 +2,8 @@
 
 namespace App\Queries\Services;
 
-use App\Models\Service;
 use App\Models\Product;
+use App\Models\Service;
 use App\Models\ServiceCategory;
 use Illuminate\Database\Eloquent\Collection;
 

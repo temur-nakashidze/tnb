@@ -1,9 +1,8 @@
 <?php
 
-use App\Models\Product;
-use App\Models\ProductCategory;
 use App\Queries\Inventory\StockQuery;
 use App\Queries\Inventory\InventoryQuery;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
@@ -87,8 +86,7 @@ new class extends Component
             return '0';
         }
 
-        $product = Product::findOrFail($this->movementProductId);
-        $current = app(StockQuery::class)->currentQuantity($product);
+        $current = app(StockQuery::class)->quantityForProduct($this->movementProductId);
         $quantity = trim((string) $this->movementForm['quantity']);
 
         if (! is_numeric($quantity) || bccomp($quantity, '0', 3) === 0) {
@@ -132,12 +130,13 @@ new class extends Component
 
     public function loadRecords(): void
     {
-        $this->categories = ProductCategory::query()->orderBy('name')->get()->all();
-        $this->inventoryOverview = app(InventoryQuery::class)->overview();
+        $inventoryQuery = app(InventoryQuery::class);
+        $this->categories = $inventoryQuery->categories()->all();
+        $this->inventoryOverview = $inventoryQuery->overview();
     }
 
     #[Computed]
-    public function products()
+    public function products(): Collection
     {
         return app(InventoryQuery::class)->products($this->search);
     }
@@ -162,7 +161,7 @@ new class extends Component
         $this->editingProductId = $productId;
 
         if ($productId) {
-            $product = Product::findOrFail($productId);
+            $product = app(InventoryQuery::class)->findProduct($productId);
             $this->productForm = [
                 'product_category_id' => $product->product_category_id,
                 'name' => $product->name,
@@ -187,7 +186,7 @@ new class extends Component
 
         if ($this->editingProductId) {
             app(\App\Actions\Inventory\UpdateProduct::class)->handle(
-                Product::findOrFail($this->editingProductId),
+                app(InventoryQuery::class)->findProduct($this->editingProductId),
                 $data,
             );
             $message = __('inventory.product_updated');
@@ -215,7 +214,7 @@ new class extends Component
         }
 
         app(\App\Actions\Inventory\DeleteProduct::class)->handle(
-            Product::findOrFail($this->productToDelete),
+            app(InventoryQuery::class)->findProduct($this->productToDelete),
         );
 
         $this->confirmProductDelete = false;
@@ -245,7 +244,7 @@ new class extends Component
         $this->editingCategoryId = $categoryId;
 
         if ($categoryId) {
-            $category = ProductCategory::findOrFail($categoryId);
+            $category = app(InventoryQuery::class)->findCategory($categoryId);
             $this->categoryForm = [
                 'name' => $category->name,
                 'is_active' => $category->is_active,
@@ -266,7 +265,7 @@ new class extends Component
 
         if ($this->editingCategoryId) {
             app(\App\Actions\Inventory\UpdateProductCategory::class)->handle(
-                ProductCategory::findOrFail($this->editingCategoryId),
+                app(InventoryQuery::class)->findCategory($this->editingCategoryId),
                 $this->categoryForm,
             );
             $message = __('inventory.category_updated');
@@ -285,7 +284,7 @@ new class extends Component
     public function deleteCategory(int $categoryId): void
     {
         app(\App\Actions\Inventory\DeleteProductCategory::class)->handle(
-            ProductCategory::findOrFail($categoryId),
+            app(InventoryQuery::class)->findCategory($categoryId),
         );
         $this->loadRecords();
         $this->dispatch('notify', message: __('inventory.category_deleted'));
