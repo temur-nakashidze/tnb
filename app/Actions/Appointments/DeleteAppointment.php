@@ -3,6 +3,7 @@
 namespace App\Actions\Appointments;
 
 use App\Models\Appointment;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
@@ -28,6 +29,9 @@ class DeleteAppointment
             ]);
         }
 
-        $appointment->delete();
+        DB::transaction(function () use ($appointment): void {
+            app(SyncAppointmentSchedule::class)->handle($appointment, remove: true);
+            $appointment->delete();
+        });
     }
 }

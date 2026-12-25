@@ -39,7 +39,7 @@ Laravel 13, Livewire 4, Tailwind CSS 4, PHP 8.5-compatible code, the project's e
 
 - Most views and components are already built. Before any UI work, find the existing screen or component for the current step and wire it to Actions/Queries.
 - Do not rebuild, restyle or replace existing UI unless the step asks for it. Build only what is missing, following the existing components and design tokens.
-- The calendar uses `event-calendar`. Use it; do not add another calendar library or write a custom calendar.
+- The calendar uses a Livewire and Flux UI backed by Laravel Zap schedules. Use Alpine for client-side interactions when useful; do not add a third-party calendar UI library.
 - List the existing views/components you will reuse in the step plan.
 
 **Code layout**

@@ -28,3 +28,7 @@ Done when: tests prove actual quantity overrides the default recipe, extra produ
 ## 5.5 Cancel, delete, no-show, cancelled history
 Build: Cancel and Delete actions with distinct dialogs, no-show status, cancelled-history page. Ask **D1** before building.
 Done when: tests prove cancel/no-show never change stock, payments and credit are preserved, delete is refused when history exists.
+
+## 5.6 Replace event-calendar with a Zap-backed calendar UI
+Build: remove `@event-calendar/core`; replace the browser calendar with a responsive Livewire calendar using Flux controls and Alpine only for client-side interaction that benefits from it. Support month, week and day views, status filtering, navigation, appointment links and quick creation from a selected date/time. Keep `appointments` as the domain source of truth and mirror scheduled appointments into Zap schedules; preserve existing overlapping appointments. Convert legacy local timestamps to UTC and backfill existing scheduled appointments.
+Done when: calendar screens and quick-create work without `event-calendar`, appointment schedule mirrors stay in sync on create/edit/complete/cancel/delete, and en/ka strings exist.

@@ -73,6 +73,7 @@ class CompleteService
             }
 
             $this->recalculateAppointmentStatus($appointmentService->appointment);
+            app(SyncAppointmentSchedule::class)->handle($appointmentService->appointment);
 
             return $appointmentService->appointment->fresh(['client', 'services.materials.product']);
         });

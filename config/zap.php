@@ -86,9 +86,9 @@ return [
     |
     */
     'validation' => [
-        'require_future_dates' => true, // Schedules must be in the future
+        'require_future_dates' => false, // Historical appointments and edits are supported
         'max_date_range' => 365, // Maximum days between start and end date
-        'min_period_duration' => 15, // Minimum period duration in minutes
+        'min_period_duration' => 1, // Appointment durations are defined by the service catalogue
         'max_periods_per_schedule' => 50, // Maximum periods per schedule
         'allow_overlapping_periods' => false, // Allow periods to overlap within same schedule
     ],

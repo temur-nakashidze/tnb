@@ -33,7 +33,7 @@ Questions: <list or none>
 
 ## Status board
 
-**Current step: 8.5** (update after each approval)
+**Current step: complete**
 
 Legend: `[ ]` todo · `[~]` awaiting approval · `[x]` approved
 
@@ -80,6 +80,7 @@ Legend: `[ ]` todo · `[~]` awaiting approval · `[x]` approved
 - [x] 5.3 Appointment details and editing
 - [x] 5.4 Complete one service
 - [x] 5.5 Cancel, delete, no-show, cancelled history
+- [x] 5.6 Replace event-calendar with a Zap-backed calendar UI
 
 ### 06 — Client finance (`06-client-finance.md`)
 
@@ -104,4 +105,4 @@ Legend: `[ ]` todo · `[~]` awaiting approval · `[x]` approved
 - [x] 8.2 Backups and restore
 - [x] 8.3 Test gap audit
 - [x] 8.4 UX, responsive and accessibility pass
-- [~] 8.5 Translation completeness
+- [x] 8.5 Translation completeness

@@ -2,6 +2,15 @@
 
 return [
     'title' => 'ვიზიტები',
+    'calendar_view' => 'კალენდრის ხედი',
+    'calendar_month' => 'თვე',
+    'calendar_week' => 'კვირა',
+    'calendar_day' => 'დღე',
+    'today' => 'დღეს',
+    'previous_period' => 'წინა პერიოდი',
+    'next_period' => 'შემდეგი პერიოდი',
+    'create_on_date' => 'ვიზიტის შექმნა :date თარიღისთვის',
+    'no_appointments' => 'ვიზიტები არ არის',
     'new_appointment' => 'ახალი ვიზიტი',
     'scheduled' => 'დაგეგმილი',
     'completed' => 'დასრულებული',

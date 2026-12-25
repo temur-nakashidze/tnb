@@ -3,6 +3,7 @@
 namespace App\Actions\Appointments;
 
 use App\Models\Appointment;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
@@ -24,12 +25,16 @@ class CancelAppointment
             ]);
         }
 
-        $appointment->update([
-            'status' => $validated['status'],
-            'cancelled_at' => now(),
-            'cancellation_reason' => $validated['cancellation_reason'] ?? null,
-        ]);
+        return DB::transaction(function () use ($appointment, $validated): Appointment {
+            $appointment->update([
+                'status' => $validated['status'],
+                'cancelled_at' => now(),
+                'cancellation_reason' => $validated['cancellation_reason'] ?? null,
+            ]);
 
-        return $appointment->fresh(['client', 'services']);
+            app(SyncAppointmentSchedule::class)->handle($appointment);
+
+            return $appointment->fresh(['client', 'services']);
+        });
     }
 }

@@ -55,7 +55,7 @@ Note: `resources/views/flux/*` holds published Flux UI v2 components (not listed
 
 ## Styling & JS Assets
 
-- `resources/css/app.css` — Tailwind CSS v4 + `@theme` tokens (`--color-dusty-grape-*`, `Geist` + `Noto Sans Georgian`, `@event-calendar` overrides)
-- `resources/js/app.js` — imports `./calendar`
-- `resources/js/calendar.js` — Alpine `eventCalendar` wrapping `@event-calendar/core` (DayGrid, TimeGrid)
+- `resources/css/app.css` — Tailwind CSS v4 + `@theme` tokens (`--color-dusty-grape-*`, `Geist` + `Noto Sans Georgian`)
+- `resources/js/app.js` — shared application JavaScript entry
+- `resources/views/pages/appointments/⚡index.blade.php` — Livewire/Flux calendar views backed by Zap schedules
 - `resources/js/passkeys.js` — WebAuthn passkeys integration

@@ -9,6 +9,7 @@ use App\DTOs\Money;
 use App\Livewire\Forms\AppointmentPaymentForm;
 use App\Livewire\Forms\AppointmentEditForm;
 use App\Models\Appointment;
+use App\Support\LocalTime;
 use App\Queries\Reports\DebtsQuery;
 use App\Queries\Inventory\InventoryQuery;
 use App\Queries\Inventory\StockQuery;
@@ -71,8 +72,8 @@ new class extends Component
 
         $this->editingNotes = $this->appointment->notes ?? '';
         $this->editForm->fill([
-            'starts_at' => $this->appointment->starts_at->format('Y-m-d\H:i'),
-            'ends_at' => $this->appointment->ends_at->format('Y-m-d\H:i'),
+            'starts_at' => LocalTime::toLocal($this->appointment->starts_at)->format('Y-m-d\TH:i'),
+            'ends_at' => LocalTime::toLocal($this->appointment->ends_at)->format('Y-m-d\TH:i'),
             'final_charge' => $this->appointment->final_charge->amount(),
             'currency' => $this->appointment->currency,
             'status' => $this->appointment->status,
@@ -84,8 +85,8 @@ new class extends Component
     public function openEditModal(): void
     {
         $this->editForm->fill([
-            'starts_at' => $this->appointment->starts_at->format('Y-m-d\H:i'),
-            'ends_at' => $this->appointment->ends_at->format('Y-m-d\H:i'),
+            'starts_at' => LocalTime::toLocal($this->appointment->starts_at)->format('Y-m-d\TH:i'),
+            'ends_at' => LocalTime::toLocal($this->appointment->ends_at)->format('Y-m-d\TH:i'),
             'final_charge' => $this->appointment->final_charge->amount(),
             'currency' => $this->appointment->currency,
             'status' => $this->appointment->status,
@@ -420,7 +421,7 @@ new class extends Component
 
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
         <x-info-card
-            value="{{ $appointment->starts_at->format('d M Y') }} {{ $appointment->starts_at->format('H:i') }}–{{ $appointment->ends_at->format('H:i') }}"
+            value="{{ LocalTime::formatDateTime($appointment->starts_at) }}–{{ LocalTime::formatTime($appointment->ends_at) }}"
         >
             <x-slot:title><flux:text>{{ __('appointments.date_time') }}</flux:text></x-slot:title>
         </x-info-card>

@@ -23,8 +23,5 @@
     },
     "overrides": {
         "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
-    },
-    "devDependencies": {
-        "@event-calendar/core": "^5.22.0"
     }
 }

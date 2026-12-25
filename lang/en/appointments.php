@@ -2,6 +2,15 @@
 
 return [
     'title' => 'Appointments',
+    'calendar_view' => 'Calendar view',
+    'calendar_month' => 'Month',
+    'calendar_week' => 'Week',
+    'calendar_day' => 'Day',
+    'today' => 'Today',
+    'previous_period' => 'Previous period',
+    'next_period' => 'Next period',
+    'create_on_date' => 'Create appointment on :date',
+    'no_appointments' => 'No appointments',
     'new_appointment' => 'New appointment',
     'scheduled' => 'Scheduled',
     'completed' => 'Completed',
