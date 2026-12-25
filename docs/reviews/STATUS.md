@@ -22,11 +22,12 @@ Phase 1 was review-only. Earlier reports were rechecked against current code. Ph
 
 ## Phase 1 complete
 
-Findings by severity: 10 high, 10 medium, 1 low. All findings are listed in the linked area reports above. No application or test code was changed during Phase 1. The user approved Phase 2.
+Phase 1 identified 10 high, 10 medium, and 1 low finding. One high finding about charge allocations above appointment charge was withdrawn after operator clarification and recorded in [`money.md`](money.md) and `docs/DECISIONS.md`.
 
 ## Phase 2 progress
 
 - [x] Money: payment allocation cannot target another client’s appointment — added a regression test and client-scoped appointment existence validation. Focused test file passed (7 tests); Pint passed. Full suite: 224 passed, 2 failed, 3 errors, 2 skipped; remaining failures/errors match the initial baseline.
 - [x] Money: payment refund cannot be attributed to another client — added a regression test and verified the refund allocation belongs to the submitted client. Focused test file passed (7 tests); Pint passed. Full suite: 225 passed, 2 failed, 3 errors, 2 skipped; remaining failures/errors match the initial baseline.
 - Commits: `a892d46` payment allocation ownership; `f78ef9e` refund ownership.
-- Remaining approved findings: 19. The charge-allocation limit finding is deferred pending business-rule clarification.
+- Withdrawn after clarification: charge allocations may exceed the current/default appointment charge; the excess remains a charge, not an automatic tip.
+- Remaining actionable findings: 18.
