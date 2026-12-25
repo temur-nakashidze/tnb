@@ -94,7 +94,7 @@ new #[Title('Language & Timezone settings')] class extends Component {
         <form wire:submit="updateLocale" class="mt-6 space-y-6">
             <flux:select wire:model="locale" :label="__('Language')" required>
                 @foreach (\App\Enums\Locale::cases() as $localeOption)
-                    <flux:select.option value="{{ $localeOption->value }}">{{ $localeOption->label() }}</flux:select.option>
+                    <flux:select.option wire:key="locale-option-{{ $localeOption->value }}" value="{{ $localeOption->value }}">{{ $localeOption->label() }}</flux:select.option>
                 @endforeach
             </flux:select>
             <flux:error name="locale" />
@@ -111,9 +111,9 @@ new #[Title('Language & Timezone settings')] class extends Component {
         <form wire:submit="updateTimezone" class="mt-6 space-y-6">
             <flux:select wire:model="timezone" :label="__('Timezone')" required searchable>
                 @foreach ($timezones as $region => $timezonesInRegion)
-                    <flux:select.group label="{{ $region }}">
+                    <flux:select.group wire:key="timezone-region-{{ $region }}" label="{{ $region }}">
                         @foreach ($timezonesInRegion as $tz)
-                            <flux:select.option value="{{ $tz }}" {{ $tz === $timezone ? 'selected' : '' }}>
+                            <flux:select.option wire:key="timezone-{{ $tz }}" value="{{ $tz }}" {{ $tz === $timezone ? 'selected' : '' }}>
                                 {{ $tz }}
                             </flux:select.option>
                         @endforeach

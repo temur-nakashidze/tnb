@@ -7,16 +7,19 @@ import {
 import "@event-calendar/core/index.css";
 
 document.addEventListener("alpine:init", () => {
-    Alpine.data("eventCalendar", () => {
+    Alpine.data("eventCalendar", (initialEvents = []) => {
         let ec;
 
         return {
+            events: initialEvents,
             init() {
                 const filter = this.$refs.filter;
 
                 filter.addEventListener("change", (e) => {
-                    console.log("selected:", e.target.value);
+                    this.statusFilter = e.target.value;
+                    this.refreshEvents();
                 });
+
                 ec = createCalendar(this.$refs.calendar, [DayGrid, TimeGrid], {
                     view: "timeGridWeek",
                     slotMinTime: "08:00:00",
@@ -37,15 +40,26 @@ document.addEventListener("alpine:init", () => {
                         timeGridWeek: "Week",
                         timeGridDay: "Day",
                     },
-                    events: [
-                        {
-                            id: 1,
-                            title: "Test event",
-                            start: new Date(),
-                            end: new Date(Date.now() + 60 * 60 * 1000),
-                        },
-                    ],
+                    initialEvents: this.events,
+                    dateClick: (info) => {
+                        const date = info.dateStr;
+                        const time = info.date.toTimeString().slice(0, 5);
+                        this.$dispatch('set-quick-create', { date, time });
+                        this.$dispatch('open-create-appointment');
+                    },
+                    eventClick: (info) => {
+                        const url = info.event.extendedProps?.url;
+                        if (url) {
+                            window.location.href = url;
+                        }
+                    },
                 });
+            },
+            refreshEvents() {
+                if (ec) {
+                    ec.removeAllEvents();
+                    // Events are re-fetched by Livewire on statusFilter change
+                }
             },
             destroy() {
                 destroyCalendar(ec);

@@ -28,15 +28,29 @@ test('unauthenticated requests to protected routes redirect to login', function 
     'home',
     'dashboard',
     'appointments.index',
+    'appointments.cancelled-history',
     'clients.index',
+    'clients.debts',
     'services',
     'inventory.index',
     'purchases.index',
     'finances.index',
+    'suppliers.index',
+    'expenses.index',
     'reports',
     'profile.edit',
     'appearance.edit',
     'security.edit',
+]);
+
+test('unauthenticated requests to parameterised protected routes redirect to login', function (string $routeName, array $parameters) {
+    $this->get(route($routeName, $parameters))->assertRedirect(route('login'));
+})->with([
+    ['clients.show', ['client' => 1]],
+    ['appointments.show', ['appointment' => 1]],
+    ['inventory.show', ['product' => 1]],
+    ['services.show', ['service' => 1]],
+    ['services.edit', ['service' => 1]],
 ]);
 
 test('operator:create command creates the single operator account with verified email', function () {

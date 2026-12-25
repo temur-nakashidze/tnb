@@ -71,14 +71,13 @@ new #[Title('Profile settings')] class extends Component {
     #[Computed]
     public function hasUnverifiedEmail(): bool
     {
-        return Auth::user() instanceof MustVerifyEmail && ! Auth::user()->hasVerifiedEmail();
+        return Auth::user() instanceof MustVerifyEmail && !Auth::user()->hasVerifiedEmail();
     }
 
     #[Computed]
     public function showDeleteUser(): bool
     {
-        return ! Auth::user() instanceof MustVerifyEmail
-            || (Auth::user() instanceof MustVerifyEmail && Auth::user()->hasVerifiedEmail());
+        return !Auth::user() instanceof MustVerifyEmail || (Auth::user() instanceof MustVerifyEmail && Auth::user()->hasVerifiedEmail());
     }
 
     #[Computed]
@@ -121,7 +120,8 @@ new #[Title('Profile settings')] class extends Component {
                         <flux:text class="mt-4">
                             {{ __('Your email address is unverified.') }}
 
-                            <flux:link class="text-sm cursor-pointer" wire:click.prevent="resendVerificationNotification">
+                            <flux:link class="text-sm cursor-pointer"
+                                wire:click.prevent="resendVerificationNotification">
                                 {{ __('Click here to re-send the verification email.') }}
                             </flux:link>
                         </flux:text>
@@ -156,19 +156,20 @@ new #[Title('Profile settings')] class extends Component {
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                     <flux:text variant="muted" size="sm">{{ __('Database size') }}</flux:text>
-                    <flux:text class="font-mono">{{ $backupInfo['database_size'] }}</flux:text>
+                    <flux:text class="font-mono">{{ $this->backupInfo['database_size'] }}</flux:text>
                 </div>
                 <div>
                     <flux:text variant="muted" size="sm">{{ __('Last migration') }}</flux:text>
-                    <flux:text class="font-mono truncate">{{ $backupInfo['last_migration'] }}</flux:text>
+                    <flux:text class="font-mono truncate">{{ $this->backupInfo['last_migration'] }}</flux:text>
                 </div>
                 <div>
                     <flux:text variant="muted" size="sm">{{ __('Migration batch') }}</flux:text>
-                    <flux:text class="font-mono">{{ $backupInfo['last_migration_batch'] }}</flux:text>
+                    <flux:text class="font-mono">{{ $this->backupInfo['last_migration_batch'] }}</flux:text>
                 </div>
                 <div>
                     <flux:text variant="muted" size="sm">{{ __('Disk space') }}</flux:text>
-                    <flux:text class="font-mono">{{ $backupInfo['disk_free'] }} / {{ $backupInfo['disk_total'] }}</flux:text>
+                    <flux:text class="font-mono">{{ $this->backupInfo['disk_free'] }} /
+                        {{ $this->backupInfo['disk_total'] }}</flux:text>
                 </div>
             </div>
         </flux:card>

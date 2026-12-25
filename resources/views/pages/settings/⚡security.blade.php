@@ -35,6 +35,7 @@ new #[Title('Security settings')] class extends Component {
     public bool $showDeleteModal = false;
 
     #[Locked]
+    #[Locked]
     public ?int $deletingPasskeyId = null;
 
     #[Locked]

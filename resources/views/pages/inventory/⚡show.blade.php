@@ -1,147 +1,113 @@
 <?php
 
+use App\Models\Product;
+use App\Models\PurchaseItem;
+use App\Queries\Inventory\InventoryQuery;
+use App\Queries\Inventory\StockQuery;
 use Livewire\Component;
 
 new class extends Component
 {
-    //
+    public Product $product;
+    public array $ledger = [];
+    public array $purchaseItems = [];
+    public string $currentQuantity = '0';
+    public string $estimatedUnitCost = '0';
+    public bool $stockNegative = false;
+    public bool $stockLow = false;
+
+    public function mount(Product $product): void
+    {
+        $this->product = $product;
+        $stockQuery = app(StockQuery::class);
+        $inventoryQuery = app(InventoryQuery::class);
+        $stock = $stockQuery->quantityAndFlags($product);
+
+        $this->currentQuantity = $stock['quantity'];
+        $this->stockNegative = $stock['negative'];
+        $this->stockLow = $stock['low'];
+        $this->estimatedUnitCost = $inventoryQuery->estimatedUnitCost($product);
+        $this->ledger = $inventoryQuery->ledger($product);
+        $this->purchaseItems = PurchaseItem::query()
+            ->where('product_id', $product->id)
+            ->with('purchase.supplier')
+            ->latest()
+            ->get()
+            ->all();
+    }
 };
 ?>
 
 <div class="space-y-8">
-    <x-page-header title="Revolax deep" subtitle="Filler">
+    <x-page-header title="{{ $product->name }}" subtitle="{{ $product->unit === 'custom' ? $product->custom_unit : $product->unit }}">
         <x-slot:actions>
-            <flux:button icon="pencil-square">Record purchase</flux:button>
-            <flux:button variant="primary" icon="faders-ph">Adjust stock</flux:button>
+            <flux:button href="{{ route('inventory.index') }}" icon="arrow-left">{{ __('common.back') }}</flux:button>
         </x-slot:actions>
     </x-page-header>
-    <div class="grid grid-cols-4 gap-6">
-        <x-info-card value="160$">
-            <x-slot:title>
-                <flux:text>Current quantity</flux:text>
-            </x-slot:title>
-            <x-slot:subtitle>
-                <flux:text variant="muted" class="flex">
-                    Min threshold: 2 vials
-                </flux:text>
-            </x-slot:subtitle>
-        </x-info-card>
 
-        <x-info-card value="60$">
-            <x-slot:title>
-                <flux:text>Est unit cost</flux:text>
-            </x-slot:title>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <x-info-card
+            value="{{ $currentQuantity }}"
+            color="{{ $stockNegative ? 'red' : ($stockLow ? 'amber' : null) }}"
+        >
+            <x-slot:title><flux:text>{{ __('inventory.current_stock') }}</flux:text></x-slot:title>
         </x-info-card>
-
-        <x-info-card value="110$">
-            <x-slot:title>
-                <flux:text>Used (period)</flux:text>
-            </x-slot:title>
-            <x-slot:subtitle>
-                <flux:text variant="muted">Across 10 appointments</flux:text>
-            </x-slot:subtitle>
+        <x-info-card value="€{{ $estimatedUnitCost }}">
+            <x-slot:title><flux:text>{{ __('inventory.estimated_unit_cost') }}</flux:text></x-slot:title>
         </x-info-card>
-
-        <x-info-card value="60$">
-            <x-slot:title>
-                <flux:text>Last purchase</flux:text>
-            </x-slot:title>
-            <x-slot:subtitle>
-                <flux:text class="flex" variant="muted">
-                    Suplier A
-                    <flux:icon name="dot-ph" variant="bold" />
-                    6 vials (650$)
-                </flux:text>
-            </x-slot:subtitle>
+        <x-info-card value="{{ $product->min_stock }}">
+            <x-slot:title><flux:text>{{ __('inventory.min_stock') }}</flux:text></x-slot:title>
         </x-info-card>
-
     </div>
 
-    <div class="grid grid-cols-9 gap-6 items-start">
-        <flux:card variant="filled" body="inset" class="col-span-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <flux:card class="lg:col-span-2" variant="filled" body="inset">
             <flux:card.header>
-                <flux:card.heading>Stock movement ledger</flux:card.heading>
-                <flux:card.subheading variant="muted">Complete audit history of deductions, purchases and ajustments
-                </flux:card.subheading>
+                <flux:card.heading>{{ __('inventory.stock_movement') }}</flux:card.heading>
             </flux:card.header>
-            <flux:card.body>
-                <flux:table bleed>
-                    <flux:table.columns>
-                        <flux:table.column>Date</flux:table.column>
-                        <flux:table.column>Movement</flux:table.column>
-                        <flux:table.column>Change</flux:table.column>
-                        <flux:table.column align="end">Balance</flux:table.column>
-                    </flux:table.columns>
-
-                    <flux:table.rows>
-                        <flux:table.row>
-                            <flux:table.cell class="py-4 font-mono">03 Dec 2025</flux:table.cell>
-                            <flux:table.cell variant="strong">
-                                Service completion
-                                <flux:text class="flex items-center" size="sm" variant="muted">Mariam K.
-                                    <flux:icon name="dot-ph" class="-mx-1.5" />
-                                    Forehead botox
-                                </flux:text>
+            <flux:table bleed>
+                <flux:table.columns>
+                    <flux:table.column>{{ __('inventory.occurred_at') }}</flux:table.column>
+                    <flux:table.column>{{ __('inventory.reason') }}</flux:table.column>
+                    <flux:table.column align="end">{{ __('inventory.quantity') }}</flux:table.column>
+                    <flux:table.column align="end">{{ __('inventory.current_stock') }}</flux:table.column>
+                </flux:table.columns>
+                <flux:table.rows>
+                    @forelse ($ledger as $row)
+                        <flux:table.row wire:key="movement-{{ $row['movement']->id }}">
+                            <flux:table.cell class="font-mono">{{ $row['movement']->occurred_at->format('d M Y H:i') }}</flux:table.cell>
+                            <flux:table.cell>
+                                {{ $row['movement']->reason }}
+                                @if ($row['movement']->note)
+                                    <flux:text variant="muted">{{ $row['movement']->note }}</flux:text>
+                                @endif
                             </flux:table.cell>
-                            <flux:table.cell class="font-mono">-1 pcs</flux:table.cell>
-                            <flux:table.cell class="font-mono" align="end" variant="strong">2</flux:table.cell>
+                            <flux:table.cell align="end" class="font-mono">{{ $row['movement']->quantity }}</flux:table.cell>
+                            <flux:table.cell align="end" class="font-mono font-semibold">{{ $row['balance'] }}</flux:table.cell>
                         </flux:table.row>
-                    </flux:table.rows>
-
-                </flux:table>
-            </flux:card.body>
+                    @empty
+                        <flux:table.row>
+                            <flux:table.cell colspan="4" class="py-8 text-center">
+                                <flux:text variant="muted">{{ __('inventory.no_movements') }}</flux:text>
+                            </flux:table.cell>
+                        </flux:table.row>
+                    @endforelse
+                </flux:table.rows>
+            </flux:table>
         </flux:card>
-        <div class="space-y-6 col-span-3">
-            <flux:card variant="filled" body="inset">
-                <flux:card.header>
-                    <flux:card.heading>Product details</flux:card.heading>
-                </flux:card.header>
 
-                <flux:item.group class="rounded-lg">
-                    <flux:item>
-                        <flux:item.subheading>unit</flux:item.subheading>
-                        <flux:item.actions>
-                            <flux:text variant="strong"> Vial (50U)</flux:text>
-                        </flux:item.actions>
-                    </flux:item>
-                    <flux:item>
-                        <flux:item.subheading>Minimum threshold</flux:item.subheading>
-                        <flux:item.actions>
-                            <flux:text variant="strong"> 3 vials</flux:text>
-                        </flux:item.actions>
-                    </flux:item>
-                    <flux:item>
-                        <flux:item.subheading>Primary supplier</flux:item.subheading>
-                        <flux:item.actions>
-                            <flux:text variant="strong">Jolifill</flux:text>
-                        </flux:item.actions>
-                    </flux:item>
-                </flux:item.group>
-
-            </flux:card>
-            <flux:card variant="filled" body="inset">
-                <flux:card.header>
-                    <flux:card.heading>Used in services</flux:card.heading>
-                </flux:card.header>
-
-                <flux:item.group class="rounded-lg">
-                    <flux:item>
-                        <flux:item.heading size="sm">Forehead botox</flux:item.heading>
-                        <flux:item.subheading>100$</flux:item.subheading>
-                        <flux:item.actions>
-                            <flux:text variant="strong">20U</flux:text>
-                        </flux:item.actions>
-                    </flux:item>
-                    <flux:item>
-                        <flux:item.heading size="sm">Forehead botox</flux:item.heading>
-                        <flux:item.subheading>100$</flux:item.subheading>
-                        <flux:item.actions>
-                            <flux:text variant="strong">20U</flux:text>
-                        </flux:item.actions>
-                    </flux:item>
-                </flux:item.group>
-
-            </flux:card>
-        </div>
+        <flux:card variant="filled" body="inset">
+            <flux:card.header><flux:card.heading>{{ __('inventory.product_details') }}</flux:card.heading></flux:card.header>
+            <flux:item.group>
+                <flux:item>
+                    <flux:item.subheading>{{ __('inventory.unit') }}</flux:item.subheading>
+                    <flux:item.actions>{{ $product->unit === 'custom' ? $product->custom_unit : $product->unit }}</flux:item.actions>
+                </flux:item>
+                <flux:item>
+                    <flux:item.subheading>{{ __('inventory.status') }}</flux:item.subheading>
+                    <flux:item.actions>{{ $product->is_active ? __('inventory.active') : __('inventory.inactive') }}</flux:item.actions>
+                </flux:item>
+            </flux:item.group>
+        </flux:card>
     </div>
 </div>

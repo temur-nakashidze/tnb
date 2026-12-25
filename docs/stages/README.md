@@ -33,7 +33,7 @@ Questions: <list or none>
 
 ## Status board
 
-**Current step: 1.5** (update after each approval)
+**Current step: 8.5** (update after each approval)
 
 Legend: `[ ]` todo · `[~]` awaiting approval · `[x]` approved
 
@@ -48,60 +48,60 @@ Legend: `[ ]` todo · `[~]` awaiting approval · `[x]` approved
 - [x] 1.2 Localisation en/ka
 - [x] 1.3 Money, currency and timezone
 - [x] 1.4 App shell and shared UI states
-- [~] 1.5 Settings page
+- [x] 1.5 Settings page
 
 ### 02 — Clients (`02-clients.md`)
 
-- [ ] 2.1 Client model and migration
-- [ ] 2.2 Client list and form
-- [ ] 2.3 Client profile shell
-- [ ] 2.4 Private photos
+- [x] 2.1 Client model and migration
+- [x] 2.2 Client list and form
+- [x] 2.3 Client profile shell
+- [x] 2.4 Private photos
 
 ### 03 — Inventory and purchasing (`03-inventory-purchasing.md`)
 
-- [ ] 3.1 Products and categories
-- [ ] 3.2 Stock movement ledger and adjustments
-- [ ] 3.3 Suppliers
-- [ ] 3.4 Record a purchase
-- [ ] 3.5 Supplier payments and payables
-- [ ] 3.6 FIFO cost layers and consumption
-- [ ] 3.7 Inventory, purchase and supplier pages
+- [x] 3.1 Products and categories
+- [x] 3.2 Stock movement ledger and adjustments
+- [x] 3.3 Suppliers
+- [x] 3.4 Record a purchase
+- [x] 3.5 Supplier payments and payables
+- [x] 3.6 FIFO cost layers and consumption
+- [x] 3.7 Inventory, purchase and supplier pages
 
 ### 04 — Services (`04-services.md`)
 
-- [ ] 4.1 Categories and services
-- [ ] 4.2 Default materials
-- [ ] 4.3 Service pages
+- [x] 4.1 Categories and services
+- [x] 4.2 Default materials
+- [x] 4.3 Service pages
 
 ### 05 — Appointments and calendar (`05-appointments.md`)
 
-- [ ] 5.1 Appointment creation with snapshots
-- [ ] 5.2 Calendar views
-- [ ] 5.3 Appointment details and editing
-- [ ] 5.4 Complete one service
-- [ ] 5.5 Cancel, delete, no-show, cancelled history
+- [x] 5.1 Appointment creation with snapshots
+- [x] 5.2 Calendar views
+- [x] 5.3 Appointment details and editing
+- [x] 5.4 Complete one service
+- [x] 5.5 Cancel, delete, no-show, cancelled history
 
 ### 06 — Client finance (`06-client-finance.md`)
 
-- [ ] 6.1 Final charge and payments
-- [ ] 6.2 Client credit
-- [ ] 6.3 Tips
-- [ ] 6.4 Refunds
-- [ ] 6.5 Debt queries and "who owes me" page
-- [ ] 6.6 Client financial history
+- [x] 6.1 Final charge and payments
+- [x] 6.2 Client credit
+- [x] 6.3 Tips
+- [x] 6.4 Refunds
+- [x] 6.5 Debt queries and "who owes me" page
+- [x] 6.6 Client financial history
 
 ### 07 — Dashboard, finance, reports (`07-dashboard-reports.md`)
 
-- [ ] 7.1 Expenses
-- [ ] 7.2 Finance transaction list
-- [ ] 7.3 Dashboard
-- [ ] 7.4 Reports: revenue and clients
-- [ ] 7.5 Reports: purchasing, inventory, margins, expenses
+- [x] 7.1 Expenses
+- [x] 7.2 Finance transaction list
+- [x] 7.3 Dashboard
+- [x] 7.4 Reports: revenue and clients
+- [x] 7.5 Reports: purchasing, inventory, margins, expenses
 
 ### 08 — Hardening (`08-hardening.md`)
 
-- [ ] 8.1 Security and private-file review
-- [ ] 8.2 Backups and restore
-- [ ] 8.3 Test gap audit
-- [ ] 8.4 UX, responsive and accessibility pass
-- [ ] 8.5 Translation completeness
+- [x] 8.1 Security and private-file review
+- [x] 8.2 Backups and restore
+- [x] 8.3 Test gap audit
+- [x] 8.4 UX, responsive and accessibility pass
+- [~] 8.5 Translation completeness

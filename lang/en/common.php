@@ -18,4 +18,12 @@ return [
     'choose_language' => 'Choose your preferred language for the interface',
     'set_timezone' => 'Set the timezone for appointment times and reports',
     'current_offset' => 'Current offset: :offset',
+    'today' => 'Today',
+    'ping_clients' => 'Ping clients',
+    'outreach_checklist' => 'Outreach checklist',
+    'mark_clients_whatsapp' => 'mark clients as you message them on Whatsapp.',
+    'messaged_count' => ':count messaged',
+    'done' => 'Done',
+    'reset_all' => 'Reset all',
+    'export' => 'Export',
 ];

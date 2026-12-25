@@ -42,11 +42,11 @@ Note: `resources/views/flux/*` holds published Flux UI v2 components (not listed
 
 - Dashboard: `resources/views/pages/dashboard/⚡index.blade.php` (`dashboard`)
 - Appointments: `resources/views/pages/appointments/⚡index.blade.php` (`appointments.index`), `resources/views/pages/appointments/⚡show.blade.php` (`appointments.show`, hardcoded `/1`)
-- Clients: `resources/views/pages/clients/⚡index.blade.php` (`clients.index`), `resources/views/pages/clients/⚡client-profile.blade.php` (`clients.show`, hardcoded `/1`), `resources/views/pages/clients/⚡debts.blade.php` (`clients.debts`)
-- Services: `resources/views/pages/services/⚡index.blade.php` (`services.index` + duplicate `services`), `resources/views/pages/services/⚡show.blade.php` (`services.show`, hardcoded `/1`), `resources/views/pages/services/⚡edit.blade.php` (`services.edit`, hardcoded `/1/edit`)
-- Inventory: `resources/views/pages/inventory/⚡index.blade.php` (`inventory.index`), `resources/views/pages/inventory/⚡show.blade.php` (`inventory.show`, hardcoded `/1`)
-- Purchases: `resources/views/pages/purchases/⚡index.blade.php` (`purchases.index`)
-- Suppliers: `resources/views/pages/suppliers/⚡index.blade.php` (`suppliers.index`)
+- Clients: `resources/views/pages/clients/⚡index.blade.php` (`clients.index`), `resources/views/pages/clients/⚡client-profile.blade.php` (`clients.show`, route-bound client), `resources/views/pages/clients/⚡debts.blade.php` (`clients.debts`)
+- Services: `resources/views/pages/services/⚡index.blade.php` (`services.index`, category/service CRUD, default-material editor), `resources/views/pages/services/⚡show.blade.php` (`services.show`, hardcoded `/1`), `resources/views/pages/services/⚡edit.blade.php` (`services.edit`, hardcoded `/1/edit`)
+- Inventory: `resources/views/pages/inventory/⚡index.blade.php` (`inventory.index`, product/category CRUD, stock overview), `resources/views/pages/inventory/⚡show.blade.php` (`inventory.show`, route-bound product, stock ledger)
+- Purchases: `resources/views/pages/purchases/⚡index.blade.php` (`purchases.index`, purchase recording and list)
+- Suppliers: `resources/views/pages/suppliers/⚡index.blade.php` (`suppliers.index`, supplier CRUD, computed supplier search)
 - Finances: `resources/views/pages/finances/⚡index.blade.php` (`finances.index`)
 - Reports: `resources/views/pages/reports/⚡index.blade.php` (`reports`)
 - Auth: `resources/views/pages/auth/{login,register,forgot-password,reset-password,confirm-password,two-factor-challenge,verify-email}.blade.php`
