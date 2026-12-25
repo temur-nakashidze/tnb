@@ -64,11 +64,11 @@ test('dashboard service charges and tips are separate and period-scoped', functi
         'credit_amount' => '0.00',
     ]);
 
-    $result = app(DashboardQuery::class)->dashboard('today', $today, $today);
+    $result = app(DashboardQuery::class)->dashboard('custom', $today, $today);
 
     expect($result['service_charges'])->toBe('200.00')
         ->and($result['tips'])->toBe('30.00')
-        ->and($result['period_label'])->toBe('Today');
+        ->and($result['period_label'])->toBe('Custom range');
 });
 
 test('dashboard client debt is right-now derived and links to receivables', function () {
@@ -93,7 +93,7 @@ test('dashboard client debt is right-now derived and links to receivables', func
         'credit_amount' => '0.00',
     ]);
 
-    $result = app(DashboardQuery::class)->dashboard('today', '2026-12-25', '2026-12-25');
+    $result = app(DashboardQuery::class)->dashboard('custom', '2026-12-25', '2026-12-25');
 
     expect($result['client_debt'])->toBe('80.00');
 });
@@ -116,7 +116,7 @@ test('dashboard supplier debt is right-now derived', function () {
         'request_key' => 'dash-sp-1',
     ]);
 
-    $result = app(DashboardQuery::class)->dashboard('today', '2026-12-25', '2026-12-25');
+    $result = app(DashboardQuery::class)->dashboard('custom', '2026-12-25', '2026-12-25');
 
     expect($result['supplier_debt'])->toBe('300.00');
 });
@@ -138,7 +138,7 @@ test('dashboard appointment count is period-scoped', function () {
         'ends_at' => '2026-12-24 10:30:00',
     ]);
 
-    $result = app(DashboardQuery::class)->dashboard('today', '2026-12-25', '2026-12-25');
+    $result = app(DashboardQuery::class)->dashboard('custom', '2026-12-25', '2026-12-25');
 
     expect($result['appointment_count'])->toBe(1);
 });
@@ -229,7 +229,7 @@ test('dashboard recent transactions are period-scoped', function () {
         'credit_amount' => '0.00',
     ]);
 
-    $result = app(DashboardQuery::class)->dashboard('today', '2026-12-25', '2026-12-25');
+    $result = app(DashboardQuery::class)->dashboard('custom', '2026-12-25', '2026-12-25');
 
     expect($result['recent_transactions'])->not->toBeEmpty();
 });

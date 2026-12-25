@@ -32,3 +32,12 @@
 ## Baseline
 
 The requested full test run reported 223 passed, 2 failed, 3 errors, and 2 skipped. Pint check mode passed. No test files were changed during this review.
+
+## Additional test stability fix found during Phase 2
+
+### Dashboard date-range tests depended on the machine’s current local day
+
+- **File and lines:** `tests/Feature/DashboardQueryTest.php:67-71,141,232`.
+- **Reproduce:** Run the tests after midnight in the configured timezone while they pass a fixed December 25 range with the `today` period. The dashboard correctly evaluates the actual current date, so the fixed-date assertions return zero.
+- **Smallest fix:** Use the `custom` period for assertions against fixed dates.
+- **Phase 2:** Updated the three tests; dashboard query tests pass independently and the full suite passes.
