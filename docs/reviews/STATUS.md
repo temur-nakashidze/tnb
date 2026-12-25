@@ -28,5 +28,5 @@ Findings by severity: 10 high, 10 medium, 1 low. All findings are listed in the 
 
 - [x] Money: payment allocation cannot target another client’s appointment — added a regression test and client-scoped appointment existence validation. Focused test file passed (7 tests); Pint passed. Full suite: 224 passed, 2 failed, 3 errors, 2 skipped; remaining failures/errors match the initial baseline.
 - [x] Money: payment refund cannot be attributed to another client — added a regression test and verified the refund allocation belongs to the submitted client. Focused test file passed (7 tests); Pint passed. Full suite: 225 passed, 2 failed, 3 errors, 2 skipped; remaining failures/errors match the initial baseline.
-- Commits: `a892d46` payment allocation ownership; current refund fix pending commit.
+- Commits: `a892d46` payment allocation ownership; `f78ef9e` refund ownership.
 - Remaining approved findings: 19. The charge-allocation limit finding is deferred pending business-rule clarification.
