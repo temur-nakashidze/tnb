@@ -16,6 +16,7 @@
 - **Reproduce:** Record a purchase of 3 units for €10.00. FIFO unit cost is `3.333333`; consuming all 3 produces `9.999999`. SQLite keeps this value in the `decimal(12,2)` column as a REAL (confirmed with a read-only query), and the report passes it to `bcadd(..., scale: 2)`, which yields `9.99` instead of €10.00.
 - **Convention:** Persisted money and reported material cost use two decimal places with explicit decimal-safe rounding.
 - **Smallest fix:** Apply an explicit, agreed two-decimal rounding rule to the FIFO allocation total before storing `service_consumptions.cost_total`.
+- **Phase 2:** The integer minor-unit money conversion stores the final service material cost after half-up cent rounding. A regression test covers consuming 3 units purchased for €10.00.
 
 ### Medium — Manual stock decreases do not reduce FIFO layer value
 
@@ -23,6 +24,7 @@
 - **Reproduce:** Purchase 10 units at €10 each, then record a manual decrease of 2. Current quantity becomes 8, but no cost allocation is recorded; overview stock value remains €100 instead of €80.
 - **Convention:** Stock quantity and estimated value should reflect stock movements; cost layers represent the remaining known-cost stock.
 - **Smallest fix:** Allocate manual decreases against FIFO layers in the same transaction, or define and store a compensating cost-layer adjustment.
+- **Phase 2:** Added a nullable stock-movement link to cost allocations. Manual decreases now allocate write-offs oldest-first, or against an optional selected batch; excess quantity remains negative and uncosted. The allocations are excluded from service consumption records and reduce estimated inventory value.
 
 ### Medium — A stock movement can claim to reverse an unrelated movement
 

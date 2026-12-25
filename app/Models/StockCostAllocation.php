@@ -14,6 +14,7 @@ class StockCostAllocation extends Model
 
     protected $fillable = [
         'service_consumption_id',
+        'stock_movement_id',
         'stock_cost_layer_id',
         'quantity',
         'unit_cost',
@@ -37,5 +38,10 @@ class StockCostAllocation extends Model
     public function costLayer(): BelongsTo
     {
         return $this->belongsTo(StockCostLayer::class, 'stock_cost_layer_id');
+    }
+
+    public function stockMovement(): BelongsTo
+    {
+        return $this->belongsTo(StockMovement::class);
     }
 }

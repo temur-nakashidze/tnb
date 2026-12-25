@@ -3,6 +3,8 @@
 namespace App\Actions\Inventory;
 
 use App\Models\Product;
+use App\Models\StockCostAllocation;
+use App\Models\StockCostLayer;
 use App\Models\StockMovement;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -28,6 +30,7 @@ class RecordStockMovement
             'reason' => ['required', 'string', 'max:255'],
             'note' => ['nullable', 'string'],
             'occurred_at' => ['required', 'date'],
+            'stock_cost_layer_id' => ['nullable', 'integer', 'exists:stock_cost_layers,id'],
             'request_key' => ['nullable', 'string', 'max:100', 'unique:stock_movements,request_key'],
             'reverses_id' => ['nullable', 'integer', 'exists:stock_movements,id'],
         ], [
@@ -53,7 +56,6 @@ class RecordStockMovement
             }
         }
 
-        $product = Product::findOrFail($validated['product_id']);
         $quantity = (string) $validated['quantity'];
         $quantity = rtrim(rtrim($quantity, '0'), '.');
         $quantity = $quantity === '' ? '0' : $quantity;
@@ -66,7 +68,15 @@ class RecordStockMovement
             $quantity = ltrim($quantity, '+');
         }
 
-        return DB::transaction(function () use ($validated, $product, $quantity): StockMovement {
+        if ($validated['type'] !== 'manual_decrease' && ! empty($validated['stock_cost_layer_id'])) {
+            throw ValidationException::withMessages([
+                'stock_cost_layer_id' => __('inventory.batch_selection_only_for_decrease'),
+            ]);
+        }
+
+        return DB::transaction(function () use ($validated, $quantity): StockMovement {
+            $product = Product::query()->lockForUpdate()->findOrFail($validated['product_id']);
+
             if (isset($validated['reverses_id'])) {
                 $original = StockMovement::query()
                     ->lockForUpdate()
@@ -89,7 +99,7 @@ class RecordStockMovement
                 }
             }
 
-            return StockMovement::create([
+            $movement = StockMovement::create([
                 'product_id' => $product->id,
                 'quantity' => $quantity,
                 'unit' => $product->unit === 'custom' ? ($product->custom_unit ?: 'custom') : $product->unit,
@@ -101,6 +111,77 @@ class RecordStockMovement
                 'reverses_id' => $validated['reverses_id'] ?? null,
                 'request_key' => $validated['request_key'] ?? null,
             ]);
+
+            if ($validated['type'] === 'manual_decrease') {
+                $this->allocateWriteOff(
+                    $movement,
+                    $product,
+                    ltrim($quantity, '-'),
+                    isset($validated['stock_cost_layer_id'])
+                        ? (int) $validated['stock_cost_layer_id']
+                        : null,
+                );
+            }
+
+            return $movement;
         });
+    }
+
+    private function allocateWriteOff(
+        StockMovement $movement,
+        Product $product,
+        string $quantity,
+        ?int $specificLayerId,
+    ): void {
+        $layersQuery = StockCostLayer::query()
+            ->where('product_id', $product->id)
+            ->orderBy('received_at')
+            ->orderBy('id')
+            ->with('allocations')
+            ->lockForUpdate();
+
+        if ($specificLayerId !== null) {
+            $layersQuery->whereKey($specificLayerId);
+        }
+
+        $layers = $layersQuery->get();
+
+        if ($specificLayerId !== null && $layers->isEmpty()) {
+            throw ValidationException::withMessages([
+                'stock_cost_layer_id' => __('inventory.batch_must_belong_to_product'),
+            ]);
+        }
+
+        $needed = $quantity;
+
+        foreach ($layers as $layer) {
+            if (bccomp($needed, '0', 3) <= 0) {
+                break;
+            }
+
+            $allocated = '0';
+            foreach ($layer->allocations as $allocation) {
+                $allocated = bcadd($allocated, (string) $allocation->quantity, 3);
+            }
+
+            $remaining = bcsub((string) $layer->received_quantity, $allocated, 3);
+            if (bccomp($remaining, '0', 3) <= 0) {
+                continue;
+            }
+
+            $take = bccomp($needed, $remaining, 3) <= 0 ? $needed : $remaining;
+
+            StockCostAllocation::create([
+                'service_consumption_id' => null,
+                'stock_movement_id' => $movement->id,
+                'stock_cost_layer_id' => $layer->id,
+                'quantity' => $take,
+                'unit_cost' => $layer->unit_cost,
+                'currency' => $layer->currency,
+                'request_key' => $movement->request_key,
+            ]);
+
+            $needed = bcsub($needed, $take, 3);
+        }
     }
 }

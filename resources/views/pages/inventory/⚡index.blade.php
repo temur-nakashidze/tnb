@@ -51,6 +51,7 @@ new class extends Component
     public array $movementForm = [
         'type' => 'manual_increase',
         'quantity' => '1',
+        'stock_cost_layer_id' => null,
         'reason' => '',
         'note' => '',
         'occurred_at' => '',
@@ -72,12 +73,30 @@ new class extends Component
         $this->movementForm = [
             'type' => 'manual_increase',
             'quantity' => '1',
+            'stock_cost_layer_id' => null,
             'reason' => '',
             'note' => '',
             'occurred_at' => now()->format('Y-m-d\TH:i'),
         ];
         $this->resetValidation();
         $this->showMovementModal = true;
+    }
+
+    public function updatedMovementFormType(): void
+    {
+        if ($this->movementForm['type'] !== 'manual_decrease') {
+            $this->movementForm['stock_cost_layer_id'] = null;
+        }
+    }
+
+    #[Computed]
+    public function availableCostLayers(): array
+    {
+        if ($this->movementProductId === null) {
+            return [];
+        }
+
+        return app(InventoryQuery::class)->availableCostLayers($this->movementProductId);
     }
 
     public function projectedQuantity(): string
@@ -107,6 +126,7 @@ new class extends Component
         $this->validate([
             'movementForm.type' => ['required', 'in:manual_increase,manual_decrease,correction'],
             'movementForm.quantity' => ['required', 'numeric', 'decimal:0,3'],
+            'movementForm.stock_cost_layer_id' => ['nullable', 'integer', 'exists:stock_cost_layers,id'],
             'movementForm.reason' => ['required', 'string', 'max:255'],
             'movementForm.note' => ['nullable', 'string'],
             'movementForm.occurred_at' => ['required', 'date'],
@@ -116,6 +136,7 @@ new class extends Component
             'product_id' => $this->movementProductId,
             'type' => $this->movementForm['type'],
             'quantity' => $this->movementForm['quantity'],
+            'stock_cost_layer_id' => $this->movementForm['stock_cost_layer_id'] ?: null,
             'reason' => $this->movementForm['reason'],
             'note' => $this->movementForm['note'] ?: null,
             'occurred_at' => $this->movementForm['occurred_at'],
@@ -516,6 +537,20 @@ new class extends Component
                         <flux:input type="number" step="0.001" wire:model.live="movementForm.quantity" required />
                         <flux:error name="movementForm.quantity" />
                     </flux:field>
+                    @if ($movementForm['type'] === 'manual_decrease')
+                        <flux:field class="sm:col-span-2">
+                            <flux:label>{{ __('inventory.stock_batch') }}</flux:label>
+                            <flux:select wire:model="movementForm.stock_cost_layer_id">
+                                <flux:select.option value="">{{ __('inventory.use_fifo') }}</flux:select.option>
+                                @foreach ($this->availableCostLayers as $layer)
+                                    <flux:select.option value="{{ $layer['id'] }}">
+                                        {{ __('inventory.batch_option', ['received_at' => $layer['received_at'], 'quantity' => $layer['quantity'], 'unit_cost' => $layer['unit_cost']]) }}
+                                    </flux:select.option>
+                                @endforeach
+                            </flux:select>
+                            <flux:error name="movementForm.stock_cost_layer_id" />
+                        </flux:field>
+                    @endif
                     <flux:field class="sm:col-span-2">
                         <flux:label>{{ __('inventory.reason') }}</flux:label>
                         <flux:input wire:model="movementForm.reason" required />

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsTo as ReversesRelation;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -60,5 +61,10 @@ class StockMovement extends Model
     public function reverses(): ReversesRelation
     {
         return $this->belongsTo(StockMovement::class, 'reverses_id');
+    }
+
+    public function costAllocations(): HasMany
+    {
+        return $this->hasMany(StockCostAllocation::class);
     }
 }

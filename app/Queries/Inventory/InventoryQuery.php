@@ -174,4 +174,36 @@ class InventoryQuery
 
         return rtrim(rtrim(bcdiv($totalValue, $remainingQuantity, 6), '0'), '.') ?: '0';
     }
+
+    /** @return array<int, array{id: int, received_at: string, quantity: string, unit_cost: string}> */
+    public function availableCostLayers(int $productId): array
+    {
+        return StockCostLayer::query()
+            ->where('product_id', $productId)
+            ->with('allocations')
+            ->orderBy('received_at')
+            ->orderBy('id')
+            ->get()
+            ->map(function (StockCostLayer $layer): ?array {
+                $allocated = '0';
+                foreach ($layer->allocations as $allocation) {
+                    $allocated = bcadd($allocated, (string) $allocation->quantity, 3);
+                }
+
+                $remaining = bcsub((string) $layer->received_quantity, $allocated, 3);
+                if (bccomp($remaining, '0', 3) <= 0) {
+                    return null;
+                }
+
+                return [
+                    'id' => $layer->id,
+                    'received_at' => $layer->received_at->format('d M Y H:i'),
+                    'quantity' => rtrim(rtrim($remaining, '0'), '.') ?: '0',
+                    'unit_cost' => $layer->unit_cost->amount(),
+                ];
+            })
+            ->filter()
+            ->values()
+            ->all();
+    }
 }
