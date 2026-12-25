@@ -6,6 +6,7 @@ use App\Models\ExpenseCategory;
 use App\Models\Purchase;
 use App\Models\Supplier;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 
 uses(RefreshDatabase::class);
 
@@ -18,6 +19,21 @@ test('an expense category can be created', function () {
 
     expect($category->fresh()->name)->toBe('Rent')
         ->and($category->is_active)->toBeTrue();
+});
+
+test('an expense rejects currencies outside the v1 currency', function () {
+    $category = ExpenseCategory::factory()->create();
+
+    expect(fn () => app(RecordExpense::class)->handle([
+        'expense_category_id' => $category->id,
+        'description' => 'Unsupported currency expense',
+        'amount' => '50.00',
+        'currency' => 'USD',
+        'incurred_on' => '2026-12-25',
+        'request_key' => 'expense-usd-rejected',
+    ]))->toThrow(ValidationException::class);
+
+    expect(Expense::count())->toBe(0);
 });
 
 test('an expense can be recorded with category and supplier', function () {

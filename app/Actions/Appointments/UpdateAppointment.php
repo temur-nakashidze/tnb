@@ -3,6 +3,7 @@
 namespace App\Actions\Appointments;
 
 use App\Models\Appointment;
+use App\Support\LocalTime;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -14,7 +15,7 @@ class UpdateAppointment
             'starts_at' => ['required', 'date'],
             'ends_at' => ['required', 'date', 'after:starts_at'],
             'final_charge' => ['nullable', 'numeric', 'decimal:0,2', 'min:0'],
-            'currency' => ['required', 'string', 'size:3'],
+            'currency' => ['required', 'string', 'in:EUR'],
             'notes' => ['nullable', 'string'],
             'status' => ['required', 'string', 'in:scheduled,completed,cancelled,no_show'],
             'services' => ['nullable', 'array'],
@@ -31,8 +32,8 @@ class UpdateAppointment
 
         return DB::transaction(function () use ($appointment, $validated): Appointment {
             $appointment->update([
-                'starts_at' => $validated['starts_at'],
-                'ends_at' => $validated['ends_at'],
+                'starts_at' => LocalTime::toUtc($validated['starts_at']),
+                'ends_at' => LocalTime::toUtc($validated['ends_at']),
                 'final_charge' => $validated['final_charge'] ?? $appointment->final_charge,
                 'currency' => $validated['currency'],
                 'notes' => $validated['notes'] ?? null,
@@ -60,6 +61,8 @@ class UpdateAppointment
                     'position' => $service['position'] ?? $appointmentService->position,
                 ]);
             }
+
+            app(SyncAppointmentSchedule::class)->handle($appointment);
 
             return $appointment->fresh(['client', 'services.materials.product']);
         });

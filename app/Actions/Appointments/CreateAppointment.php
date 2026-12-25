@@ -6,6 +6,7 @@ use App\Models\Appointment;
 use App\Models\AppointmentService;
 use App\Models\AppointmentServiceMaterial;
 use App\Models\Service;
+use App\Support\LocalTime;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -18,7 +19,7 @@ class CreateAppointment
             'starts_at' => ['required', 'date'],
             'ends_at' => ['required', 'date', 'after:starts_at'],
             'final_charge' => ['nullable', 'numeric', 'decimal:0,2', 'min:0'],
-            'currency' => ['required', 'string', 'size:3'],
+            'currency' => ['required', 'string', 'in:EUR'],
             'notes' => ['nullable', 'string'],
             'services' => ['required', 'array', 'min:1'],
             'services.*.service_id' => ['required', 'integer', 'exists:services,id'],
@@ -51,8 +52,8 @@ class CreateAppointment
         return DB::transaction(function () use ($validated, $services, $finalCharge): Appointment {
             $appointment = Appointment::create([
                 'client_id' => $validated['client_id'],
-                'starts_at' => $validated['starts_at'],
-                'ends_at' => $validated['ends_at'],
+                'starts_at' => LocalTime::toUtc($validated['starts_at']),
+                'ends_at' => LocalTime::toUtc($validated['ends_at']),
                 'status' => 'scheduled',
                 'final_charge' => $finalCharge,
                 'currency' => $validated['currency'],
@@ -91,6 +92,8 @@ class CreateAppointment
                     ]);
                 }
             }
+
+            app(SyncAppointmentSchedule::class)->handle($appointment);
 
             return $appointment->load(['client', 'services.materials.product']);
         });

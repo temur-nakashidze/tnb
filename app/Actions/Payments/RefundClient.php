@@ -25,7 +25,7 @@ class RefundClient
             'source' => ['required', 'string', 'in:payment,credit'],
             'client_payment_allocation_id' => ['nullable', 'integer', 'exists:client_payment_allocations,id'],
             'amount' => ['required', 'numeric', 'decimal:0,2', 'min:0.01'],
-            'currency' => ['required', 'string', 'size:3'],
+            'currency' => ['required', 'string', 'in:EUR'],
             'reason' => ['required', 'string', 'max:1000'],
             'note' => ['nullable', 'string', 'max:1000'],
             'refunded_at' => ['required', 'date'],

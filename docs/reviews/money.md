@@ -15,6 +15,7 @@
 - **Reproduce:** Call `RecordClientPayment` with `currency` set to `USD` and a valid allocation, then load the revenue report. The action accepts the payment and the report adds its amount to EUR amounts without currency grouping or conversion. The deposit action accepts a currency but does not persist it.
 - **Convention:** v1 is EUR-only; mixed-currency totals are out of scope.
 - **Smallest fix:** Validate `currency` as `EUR` on every write action and reject allocations whose appointment currency differs.
+- **Phase 2:** Fixed by restricting all six variable-currency write validators to EUR; regression coverage added for payments, deposits, refunds, expenses, and appointment create/update.
 
 ### High — A payment refund can be recorded against a different client
 

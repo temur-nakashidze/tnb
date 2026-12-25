@@ -36,6 +36,28 @@ test('an appointment can be edited: date, time and final charge', function () {
         ->and($appointment->fresh()->notes)->toBe('Updated notes');
 });
 
+test('appointment updates reject currencies outside the v1 currency', function () {
+    $client = Client::factory()->create();
+    $appointment = Appointment::factory()->create([
+        'client_id' => $client->id,
+        'starts_at' => '2026-12-25 10:00:00',
+        'ends_at' => '2026-12-25 10:30:00',
+        'final_charge' => '150.00',
+        'currency' => 'EUR',
+    ]);
+
+    expect(fn () => app(UpdateAppointment::class)->handle($appointment, [
+        'starts_at' => '2026-12-26 11:00:00',
+        'ends_at' => '2026-12-26 11:30:00',
+        'final_charge' => '150.00',
+        'currency' => 'USD',
+        'status' => 'scheduled',
+        'services' => [],
+    ]))->toThrow(ValidationException::class);
+
+    expect($appointment->fresh()->currency)->toBe('EUR');
+});
+
 test('a completed service is locked and cannot be edited', function () {
     $client = Client::factory()->create();
     $appointment = Appointment::factory()->create([

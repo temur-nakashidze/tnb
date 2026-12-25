@@ -24,7 +24,7 @@ class RecordClientPayment
         $validated = validator($data, [
             'client_id' => ['required', 'integer', 'exists:clients,id'],
             'amount' => ['required', 'numeric', 'decimal:0,2', 'min:0.01'],
-            'currency' => ['required', 'string', 'size:3'],
+            'currency' => ['required', 'string', 'in:EUR'],
             'received_at' => ['required', 'date'],
             'note' => ['nullable', 'string'],
             'request_key' => ['required', 'string', 'max:100', 'unique:client_payments,request_key'],

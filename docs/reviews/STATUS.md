@@ -28,6 +28,7 @@ Phase 1 identified 10 high, 10 medium, and 1 low finding. One high finding about
 
 - [x] Money: payment allocation cannot target another client’s appointment — added a regression test and client-scoped appointment existence validation. Focused test file passed (7 tests); Pint passed. Full suite: 224 passed, 2 failed, 3 errors, 2 skipped; remaining failures/errors match the initial baseline.
 - [x] Money: payment refund cannot be attributed to another client — added a regression test and verified the refund allocation belongs to the submitted client. Focused test file passed (7 tests); Pint passed. Full suite: 225 passed, 2 failed, 3 errors, 2 skipped; remaining failures/errors match the initial baseline.
-- Commits: `a892d46` payment allocation ownership; `f78ef9e` refund ownership.
+- [x] Money: unsupported currencies are rejected — added six tests for payment, deposit, refund, expense, appointment create, and appointment update. All six passed; Pint passed. Full suite: 227 passed, 5 failed, 4 errors, 2 skipped. The payment, timezone, and calendar failures persist; additional dashboard and Zap appointment test failures appeared in this run and need separate review.
+- Commits: `a892d46` payment allocation ownership; `f78ef9e` refund ownership; `c131de5` flexible appointment charge decision; EUR-only currency fix pending commit.
 - Withdrawn after clarification: charge allocations may exceed the current/default appointment charge; the excess remains a charge, not an automatic tip.
-- Remaining actionable findings: 18.
+- Remaining actionable findings: 17.

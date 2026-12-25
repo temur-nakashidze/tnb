@@ -30,6 +30,20 @@ test('an advance deposit without appointment creates a positive credit movement'
     expect(app(ApplyClientCredit::class)->balance($client->id))->toBe('250.00');
 });
 
+test('a client deposit rejects currencies outside the v1 currency', function () {
+    $client = Client::factory()->create();
+
+    expect(fn () => app(RecordClientDeposit::class)->handle([
+        'client_id' => $client->id,
+        'amount' => '50.00',
+        'currency' => 'USD',
+        'occurred_at' => '2026-12-25 10:00:00',
+        'request_key' => 'deposit-usd-rejected',
+    ]))->toThrow(ValidationException::class);
+
+    expect(ClientCreditMovement::count())->toBe(0);
+});
+
 test('applying credit reduces the available balance', function () {
     $client = Client::factory()->create();
 

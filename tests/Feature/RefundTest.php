@@ -88,6 +88,29 @@ test('a payment refund cannot be attributed to another client', function () {
     expect(Refund::count())->toBe(0);
 });
 
+test('a refund rejects currencies outside the v1 currency', function () {
+    $client = Client::factory()->create();
+    app(RecordClientDeposit::class)->handle([
+        'client_id' => $client->id,
+        'amount' => '100.00',
+        'currency' => 'EUR',
+        'occurred_at' => '2026-12-25 10:00:00',
+        'request_key' => 'deposit-refund-usd-rejected',
+    ]);
+
+    expect(fn () => app(RefundClient::class)->handle([
+        'client_id' => $client->id,
+        'source' => 'credit',
+        'amount' => '50.00',
+        'currency' => 'USD',
+        'reason' => 'Unsupported currency',
+        'refunded_at' => '2026-12-26 10:00:00',
+        'request_key' => 'refund-usd-rejected',
+    ]))->toThrow(ValidationException::class);
+
+    expect(Refund::count())->toBe(0);
+});
+
 test('a partial payment refund reduces the refundable amount', function () {
     $client = Client::factory()->create();
     $appointment = Appointment::factory()->create(['client_id' => $client->id, 'final_charge' => '150.00']);

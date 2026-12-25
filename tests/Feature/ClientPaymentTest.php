@@ -65,6 +65,22 @@ test('a payment cannot allocate funds to another client appointment', function (
         ->and(ClientPaymentAllocation::count())->toBe(0);
 });
 
+test('a payment rejects currencies outside the v1 currency', function () {
+    $client = Client::factory()->create();
+
+    expect(fn () => app(RecordClientPayment::class)->handle([
+        'client_id' => $client->id,
+        'amount' => '50.00',
+        'currency' => 'USD',
+        'received_at' => '2026-12-25 10:30:00',
+        'request_key' => 'payment-usd-rejected',
+        'allocations' => [],
+        'credit_amount' => '50.00',
+    ]))->toThrow(ValidationException::class);
+
+    expect(ClientPayment::count())->toBe(0);
+});
+
 test('multiple payments accumulate against the charge', function () {
     $client = Client::factory()->create();
     $appointment = Appointment::factory()->create([

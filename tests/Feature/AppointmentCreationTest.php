@@ -10,6 +10,7 @@ use App\Models\ServiceCategory;
 use App\Models\ServiceMaterial;
 use App\Models\StockMovement;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
@@ -61,6 +62,21 @@ test('an appointment can be created with multiple services and snapshots', funct
         ->and($svc1->list_price_snapshot)->toBe('170.00')
         ->and($svc1->agreed_price)->toBe('170.00')
         ->and($svc1->duration_min_snapshot)->toBe(45);
+});
+
+test('appointment creation rejects currencies outside the v1 currency', function () {
+    $client = Client::factory()->create();
+    $service = Service::factory()->create();
+
+    expect(fn () => app(CreateAppointment::class)->handle([
+        'client_id' => $client->id,
+        'starts_at' => '2026-12-26 10:00:00',
+        'ends_at' => '2026-12-26 10:30:00',
+        'currency' => 'USD',
+        'services' => [['service_id' => $service->id]],
+    ]))->toThrow(ValidationException::class);
+
+    expect(Appointment::count())->toBe(0);
 });
 
 test('final charge defaults to sum of price snapshots', function () {
