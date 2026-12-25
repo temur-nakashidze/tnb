@@ -136,14 +136,17 @@ class PurchasingReportQuery
     private function inventory(): array
     {
         $rows = [];
+        $products = Product::query()->where('is_active', true)->get();
+        $movementsByProduct = StockMovement::query()
+            ->whereIn('product_id', $products->modelKeys())
+            ->orderBy('occurred_at')
+            ->orderBy('id')
+            ->get()
+            ->groupBy('product_id');
 
-        foreach (Product::query()->where('is_active', true)->get() as $product) {
+        foreach ($products as $product) {
             $balance = '0.000';
-            foreach (StockMovement::query()
-                ->where('product_id', $product->id)
-                ->orderBy('occurred_at')
-                ->orderBy('id')
-                ->get() as $movement) {
+            foreach ($movementsByProduct->get($product->id, []) as $movement) {
                 $balance = bcadd($balance, bcadd((string) $movement->quantity, '0', 3), 3);
             }
 

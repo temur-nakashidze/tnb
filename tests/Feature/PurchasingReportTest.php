@@ -15,6 +15,7 @@ use App\Models\StockMovement;
 use App\Models\Supplier;
 use App\Queries\Reports\PurchasingReportQuery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
@@ -105,6 +106,35 @@ test('inventory quantity equals sum of stock movements', function () {
         ->and($inventory[0]['quantity'])->toBe('7.000')
         ->and($inventory[0]['low'])->toBeFalse()
         ->and($inventory[0]['negative'])->toBeFalse();
+});
+
+test('purchasing inventory report loads stock movements in one batch', function () {
+    $products = Product::factory()->count(3)->create(['unit' => 'pcs']);
+
+    foreach ($products as $index => $product) {
+        StockMovement::create([
+            'product_id' => $product->id,
+            'quantity' => '2.000',
+            'unit' => 'pcs',
+            'type' => 'purchase',
+            'occurred_at' => '2026-12-01 10:00:00',
+            'reason' => 'Purchase',
+            'request_key' => 'pur-query-count-'.$index,
+        ]);
+    }
+
+    $stockMovementQueries = 0;
+    DB::listen(function ($query) use (&$stockMovementQueries): void {
+        if (str_contains($query->sql, 'stock_movements')) {
+            $stockMovementQueries++;
+        }
+    });
+
+    $result = app(PurchasingReportQuery::class)->purchasingReport(null, null);
+
+    expect($stockMovementQueries)->toBe(1)
+        ->and($result['inventory'])->toHaveCount(3)
+        ->and($result['inventory'][0]['quantity'])->toBe('2.000');
 });
 
 test('negative stock flagged in inventory', function () {

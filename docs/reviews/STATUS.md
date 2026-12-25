@@ -34,6 +34,7 @@ Phase 1 identified 10 high, 10 medium, and 1 low finding. One high finding about
 - [x] Missing tests: appointment edit test now asserts stored UTC and configured local time separately. The focused test passed; Pint passed. Full suite: 233 passed, 4 failed, 0 errors, 2 skipped. Remaining failures are email verification and three dashboard assertions.
 - [x] Missing tests: user model now implements Laravel `MustVerifyEmail`; all five email verification tests pass. Pint passed. Full suite: 234 passed, 3 failed, 0 errors, 2 skipped; the remaining failures are dashboard assertions.
 - [x] UI and translations: added English/Georgian catalog keys and replaced the reported finance, two-factor, recovery-code, and required-badge literals. Translation parity passed; Pint passed. Full suite remains 234 passed, 3 failed, 0 errors, 2 skipped.
+- [x] Performance: purchasing inventory report batch-loads stock movements. Purchasing report tests passed (7); Pint passed. Full suite: 235 passed, 3 failed, 0 errors, 2 skipped; the remaining failures are dashboard assertions.
 - Commits: `a892d46` payment allocation ownership; `f78ef9e` refund ownership; `c131de5` flexible appointment charge decision; `62cea96` EUR-only currency validation; `0944cd0` stock reversal integrity; `5fba5f7` calendar test contract; `7889938` appointment timezone assertions; `1758d40` email verification.
 - Withdrawn after clarification: charge allocations may exceed the current/default appointment charge; the excess remains a charge, not an automatic tip.
-- Remaining actionable findings: 12.
+- Remaining actionable findings: 11.
