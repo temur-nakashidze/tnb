@@ -9,7 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-test('calendar query returns appointments as events', function () {
+test('calendar query returns appointments grouped into calendar days', function () {
     $client = Client::factory()->create();
     $category = ServiceCategory::factory()->create();
     $service = Service::factory()->create([
@@ -27,17 +27,14 @@ test('calendar query returns appointments as events', function () {
         'currency' => 'EUR',
     ]);
 
-    $events = app(CalendarQuery::class)->events(
-        '2026-12-25',
-        '2026-12-25',
-        'all',
-    );
+    $calendar = app(CalendarQuery::class)->calendar('day', '2026-12-25', 'all');
+    $appointments = $calendar['days'][0]['appointments'];
 
-    expect($events)->toHaveCount(1)
-        ->and($events[0]['id'])->toBe($appointment->id)
-        ->and($events[0]['title'])->toBe($client->name)
-        ->and($events[0]['start'])->toBe('2026-12-25T10:00:00.000000Z')
-        ->and($events[0]['extendedProps']['status'])->toBe('scheduled');
+    expect($appointments)->toHaveCount(1)
+        ->and($appointments[0]['id'])->toBe($appointment->id)
+        ->and($appointments[0]['client'])->toBe($client->name)
+        ->and($appointments[0]['time'])->toBe('14:00')
+        ->and($appointments[0]['status'])->toBe('scheduled');
 });
 
 test('calendar query filters by status', function () {
@@ -59,11 +56,11 @@ test('calendar query filters by status', function () {
         'currency' => 'EUR',
     ]);
 
-    $scheduled = app(CalendarQuery::class)->events('2026-12-25', '2026-12-25', 'scheduled');
-    $completed = app(CalendarQuery::class)->events('2026-12-25', '2026-12-25', 'completed');
+    $scheduledCalendar = app(CalendarQuery::class)->calendar('day', '2026-12-25', 'scheduled');
+    $completedCalendar = app(CalendarQuery::class)->calendar('day', '2026-12-25', 'completed');
 
-    expect($scheduled)->toHaveCount(1)
-        ->and($completed)->toHaveCount(1);
+    expect($scheduledCalendar['days'][0]['appointments'])->toHaveCount(1)
+        ->and($completedCalendar['days'][0]['appointments'])->toHaveCount(1);
 });
 
 test('calendar query hides cancelled appointments by default', function () {
@@ -85,8 +82,9 @@ test('calendar query hides cancelled appointments by default', function () {
         'currency' => 'EUR',
     ]);
 
-    $events = app(CalendarQuery::class)->events('2026-12-25', '2026-12-25', 'all');
+    $calendar = app(CalendarQuery::class)->calendar('day', '2026-12-25', 'all');
+    $appointments = $calendar['days'][0]['appointments'];
 
-    expect($events)->toHaveCount(1)
-        ->and($events[0]['extendedProps']['status'])->toBe('scheduled');
+    expect($appointments)->toHaveCount(1)
+        ->and($appointments[0]['status'])->toBe('scheduled');
 });
