@@ -35,6 +35,18 @@ class RefundClient
         $amount = bcadd((string) $validated['amount'], '0', 2);
 
         if ($validated['source'] === 'payment') {
+            $allocation = ClientPaymentAllocation::query()
+                ->with('payment')
+                ->findOrFail($validated['client_payment_allocation_id']);
+
+            if ($allocation->payment->client_id !== $validated['client_id']) {
+                throw ValidationException::withMessages([
+                    'client_payment_allocation_id' => __('validation.exists', [
+                        'attribute' => __('refunds.payment_refund'),
+                    ]),
+                ]);
+            }
+
             $refundable = $this->refundableAmount((int) $validated['client_payment_allocation_id']);
             if (bccomp($amount, $refundable, 2) > 0) {
                 throw ValidationException::withMessages([

@@ -53,6 +53,41 @@ test('a full payment refund creates a refund record and leaves the original paym
         ->and(Refund::count())->toBe(1);
 });
 
+test('a payment refund cannot be attributed to another client', function () {
+    $client = Client::factory()->create();
+    $otherClient = Client::factory()->create();
+    $appointment = Appointment::factory()->create([
+        'client_id' => $otherClient->id,
+        'final_charge' => '150.00',
+    ]);
+
+    app(RecordClientPayment::class)->handle([
+        'client_id' => $otherClient->id,
+        'amount' => '150.00',
+        'currency' => 'EUR',
+        'received_at' => '2026-12-25 10:00:00',
+        'request_key' => 'payment-refund-other-client',
+        'allocations' => [
+            ['appointment_id' => $appointment->id, 'kind' => 'charge', 'amount' => '150.00'],
+        ],
+        'credit_amount' => '0.00',
+    ]);
+    $allocation = ClientPaymentAllocation::query()->firstOrFail();
+
+    expect(fn () => app(RefundClient::class)->handle([
+        'client_id' => $client->id,
+        'source' => 'payment',
+        'client_payment_allocation_id' => $allocation->id,
+        'amount' => '50.00',
+        'currency' => 'EUR',
+        'reason' => 'Mismatch',
+        'refunded_at' => '2026-12-26 10:00:00',
+        'request_key' => 'refund-other-client-payment',
+    ]))->toThrow(ValidationException::class);
+
+    expect(Refund::count())->toBe(0);
+});
+
 test('a partial payment refund reduces the refundable amount', function () {
     $client = Client::factory()->create();
     $appointment = Appointment::factory()->create(['client_id' => $client->id, 'final_charge' => '150.00']);
