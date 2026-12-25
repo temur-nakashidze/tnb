@@ -6,6 +6,7 @@ use App\Models\ClientCreditMovement;
 use App\Models\ClientPayment;
 use App\Models\ClientPaymentAllocation;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class RecordClientPayment
@@ -28,7 +29,11 @@ class RecordClientPayment
             'note' => ['nullable', 'string'],
             'request_key' => ['required', 'string', 'max:100', 'unique:client_payments,request_key'],
             'allocations' => ['nullable', 'array'],
-            'allocations.*.appointment_id' => ['required_with:allocations', 'integer', 'exists:appointments,id'],
+            'allocations.*.appointment_id' => [
+                'required_with:allocations',
+                'integer',
+                Rule::exists('appointments', 'id')->where('client_id', $data['client_id'] ?? null),
+            ],
             'allocations.*.kind' => ['required_with:allocations', 'string', 'in:charge,tip'],
             'allocations.*.amount' => ['required_with:allocations', 'numeric', 'decimal:0,2', 'min:0'],
             'credit_amount' => ['nullable', 'numeric', 'decimal:0,2', 'min:0'],
