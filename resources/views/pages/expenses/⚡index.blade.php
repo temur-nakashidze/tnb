@@ -1,17 +1,19 @@
 <?php
 
-use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Models\Supplier;
+use App\Queries\Expenses\ExpenseQuery;
+use Livewire\Attributes\Computed;
 use Illuminate\Support\Str;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 new class extends Component
 {
-    public array $expenses = [];
+    use WithPagination;
+
     public array $categories = [];
     public array $suppliers = [];
-    public string $expenseTotal = '0';
     public bool $showExpenseModal = false;
     public bool $showCategoryModal = false;
     public array $expenseForm = [
@@ -34,21 +36,27 @@ new class extends Component
     {
         $this->categories = ExpenseCategory::query()->where('is_active', true)->orderBy('position')->orderBy('name')->get()->all();
         $this->suppliers = Supplier::query()->where('is_active', true)->orderBy('name')->get()->all();
-        $this->expenses = Expense::query()->with(['expenseCategory', 'supplier'])->latest('incurred_on')->get()->all();
-        $this->calculateExpenseTotal();
-
         $today = now()->format('Y-m-d');
         $this->expenseForm['incurred_on'] = $today;
         $this->expenseForm['currency'] = 'EUR';
     }
 
-    public function calculateExpenseTotal(): void
+    #[Computed]
+    public function expenses(): \Illuminate\Contracts\Pagination\LengthAwarePaginator
     {
-        $total = '0';
-        foreach ($this->expenses as $expense) {
-            $total = bcadd($total, (string) $expense->amount, 2);
-        }
-        $this->expenseTotal = rtrim(rtrim($total, '0'), '.') ?: '0';
+        return app(ExpenseQuery::class)->expenses();
+    }
+
+    #[Computed]
+    public function expenseCount(): int
+    {
+        return app(ExpenseQuery::class)->count();
+    }
+
+    #[Computed]
+    public function expenseTotal(): string
+    {
+        return app(ExpenseQuery::class)->total();
     }
 
     public function openExpenseModal(): void
@@ -93,8 +101,6 @@ new class extends Component
         ]);
 
         $this->showExpenseModal = false;
-        $this->expenses = Expense::query()->with(['expenseCategory', 'supplier'])->latest('incurred_on')->get()->all();
-        $this->calculateExpenseTotal();
         $this->dispatch('notify', message: __('expenses.expense_recorded'));
     }
 
@@ -145,11 +151,11 @@ new class extends Component
     </x-page-header>
 
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
-        <x-info-card value="{{ count($expenses) }}">
+        <x-info-card value="{{ $this->expenseCount }}">
             <x-slot:title><flux:text>{{ __('expenses.new_expense') }}</flux:text></x-slot:title>
         </x-info-card>
 
-        <x-info-card value="€{{ $expenseTotal }}">
+        <x-info-card value="€{{ $this->expenseTotal }}">
             <x-slot:title><flux:text>{{ __('expenses.total_expenses') }}</flux:text></x-slot:title>
         </x-info-card>
 
@@ -172,7 +178,7 @@ new class extends Component
                 </flux:table.columns>
 
                 <flux:table.rows>
-                    @forelse ($expenses as $expense)
+                    @forelse ($this->expenses as $expense)
                         <flux:table.row wire:key="expense-{{ $expense->id }}">
                             <flux:table.cell class="py-4 font-mono">{{ $expense->incurred_on->format('d M Y') }}</flux:table.cell>
                             <flux:table.cell>
@@ -192,6 +198,7 @@ new class extends Component
                     @endforelse
                 </flux:table.rows>
             </flux:table>
+            {{ $this->expenses->links() }}
         </flux:card>
     </div>
 

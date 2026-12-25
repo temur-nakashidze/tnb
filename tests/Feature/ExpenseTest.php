@@ -7,6 +7,7 @@ use App\Models\Purchase;
 use App\Models\Supplier;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
 
@@ -34,6 +35,26 @@ test('an expense rejects currencies outside the v1 currency', function () {
     ]))->toThrow(ValidationException::class);
 
     expect(Expense::count())->toBe(0);
+});
+
+test('expense history is paginated while count and total cover all records', function () {
+    $category = ExpenseCategory::factory()->create();
+
+    foreach (range(1, 16) as $day) {
+        Expense::create([
+            'expense_category_id' => $category->id,
+            'description' => sprintf('Expense day %02d', $day),
+            'amount' => '1.00',
+            'currency' => 'EUR',
+            'incurred_on' => sprintf('2026-12-%02d', $day),
+            'request_key' => 'expense-page-'.$day,
+        ]);
+    }
+
+    Livewire::test('pages::expenses.index')
+        ->assertSee('Expense day 16')
+        ->assertDontSee('Expense day 01')
+        ->assertSee('€16');
 });
 
 test('an expense can be recorded with category and supplier', function () {

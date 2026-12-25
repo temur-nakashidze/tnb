@@ -18,5 +18,6 @@
 - **Docs reference:** [Laravel 13 pagination](https://laravel.com/docs/13.x/pagination) documents paginating query results and rendering page links; Laravel Boost confirmed Laravel 13 pagination support.
 - **Reproduce:** Add a large expense history and open or record an expense; each mount and successful write fetches every expense and retains the entire collection in public Livewire state.
 - **Smallest fix:** Return a paginator from an expense Query and keep only the current page in component state; compute any total separately without loading all rows.
+- **Phase 2:** Added a paginated Expense Query, retained an all-record count and streamed decimal-safe total, and kept the existing expense list/card UI. Regression coverage verifies pagination and full-history totals.
 
 No application code was changed during this review.
