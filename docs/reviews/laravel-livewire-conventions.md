@@ -22,6 +22,7 @@ Earlier conventions reports were not used as evidence. Findings below were check
 - **Docs reference:** [Livewire 4 Form Objects](https://livewire.laravel.com/docs/4.x/forms#extracting-a-form-object) says Form Objects help keep larger components cleaner by grouping form properties and validation logic. This is a consistency recommendation, not a correctness requirement.
 - **Reproduce:** Compare these form state/rule definitions with the purchase and appointment components.
 - **Smallest fix:** Extract one form object per larger form when that form is next touched; avoid changing form behavior.
+- **Phase 2:** Added `ProductEntryForm`, `ServiceEntryForm`, and `ExpenseEntryForm`. Each component now delegates state and validation rules to its form object; service materials are included in the service form. Existing save and validation behavior remains covered.
 
 ## Verified checks
 

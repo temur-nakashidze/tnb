@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\Forms\ProductEntryForm;
 use App\Queries\Inventory\StockQuery;
 use App\Queries\Inventory\InventoryQuery;
 use Illuminate\Database\Eloquent\Collection;
@@ -24,16 +25,7 @@ new class extends Component
     public ?int $editingProductId = null;
     #[Locked]
     public ?int $productToDelete = null;
-    public array $productForm = [
-        'product_category_id' => null,
-        'name' => '',
-        'description' => '',
-        'unit' => 'pcs',
-        'custom_unit' => '',
-        'min_stock' => '0',
-        'is_active' => true,
-        'notes' => '',
-    ];
+    public ProductEntryForm $productForm;
 
     public bool $showCategoryModal = false;
     public bool $confirmCategoryDelete = false;
@@ -162,20 +154,6 @@ new class extends Component
         return app(InventoryQuery::class)->products($this->search);
     }
 
-    protected function rules(): array
-    {
-        return [
-            'productForm.product_category_id' => ['nullable', 'integer', 'exists:product_categories,id'],
-            'productForm.name' => ['required', 'string', 'max:255'],
-            'productForm.description' => ['nullable', 'string'],
-            'productForm.unit' => ['required', 'in:pcs,ml,g,U,box,vial,custom'],
-            'productForm.custom_unit' => ['required_if:productForm.unit,custom', 'nullable', 'string', 'max:50'],
-            'productForm.min_stock' => ['required', 'numeric', 'decimal:0,3', 'min:0'],
-            'productForm.is_active' => ['required', 'boolean'],
-            'productForm.notes' => ['nullable', 'string'],
-        ];
-    }
-
     public function openProductModal(?int $productId = null): void
     {
         $this->resetValidation();
@@ -183,7 +161,7 @@ new class extends Component
 
         if ($productId) {
             $product = app(InventoryQuery::class)->findProduct($productId);
-            $this->productForm = [
+            $this->productForm->fill([
                 'product_category_id' => $product->product_category_id,
                 'name' => $product->name,
                 'description' => $product->description ?? '',
@@ -192,7 +170,7 @@ new class extends Component
                 'min_stock' => $product->min_stock,
                 'is_active' => $product->is_active,
                 'notes' => $product->notes ?? '',
-            ];
+            ]);
         } else {
             $this->resetProductForm();
         }
@@ -202,8 +180,7 @@ new class extends Component
 
     public function saveProduct(): void
     {
-        $this->validate();
-        $data = $this->productForm;
+        $data = $this->productForm->validate();
 
         if ($this->editingProductId) {
             app(\App\Actions\Inventory\UpdateProduct::class)->handle(
@@ -247,16 +224,7 @@ new class extends Component
     private function resetProductForm(): void
     {
         $this->editingProductId = null;
-        $this->productForm = [
-            'product_category_id' => null,
-            'name' => '',
-            'description' => '',
-            'unit' => 'pcs',
-            'custom_unit' => '',
-            'min_stock' => '0',
-            'is_active' => true,
-            'notes' => '',
-        ];
+        $this->productForm->reset();
     }
 
     public function openCategoryModal(?int $categoryId = null): void
@@ -448,7 +416,7 @@ new class extends Component
                         </flux:select>
                         <flux:error name="productForm.unit" />
                     </flux:field>
-                    @if ($productForm['unit'] === 'custom')
+                    @if ($productForm->unit === 'custom')
                         <flux:field>
                             <flux:label>{{ __('inventory.custom_unit') }}</flux:label>
                             <flux:input wire:model="productForm.custom_unit" required />

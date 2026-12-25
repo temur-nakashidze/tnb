@@ -1,8 +1,10 @@
 <?php
 
 use App\Models\Service as ServiceModel;
+use App\Livewire\Forms\ServiceEntryForm;
 use App\Models\Product;
 use App\Queries\Services\ServiceQuery;
+use Illuminate\Support\Arr;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -14,22 +16,13 @@ new class extends Component
     public array $services = [];
     public array $categories = [];
     public array $products = [];
-    public array $materialRows = [];
     public bool $showServiceModal = false;
     public bool $showCategoryModal = false;
     #[Locked]
     public ?int $editingServiceId = null;
     #[Locked]
     public ?int $editingCategoryId = null;
-    public array $serviceForm = [
-        'service_category_id' => null,
-        'name' => '',
-        'description' => '',
-        'default_price' => '0',
-        'default_duration_min' => '30',
-        'is_active' => true,
-        'internal_notes' => '',
-    ];
+    public ServiceEntryForm $serviceForm;
     public array $categoryForm = [
         'name' => '',
         'position' => '0',
@@ -38,7 +31,7 @@ new class extends Component
 
     public function addMaterialRow(): void
     {
-        $this->materialRows[] = [
+        $this->serviceForm->materials[] = [
             'product_id' => null,
             'default_quantity' => '1',
         ];
@@ -46,8 +39,8 @@ new class extends Component
 
     public function removeMaterialRow(int $index): void
     {
-        unset($this->materialRows[$index]);
-        $this->materialRows = array_values($this->materialRows);
+        unset($this->serviceForm->materials[$index]);
+        $this->serviceForm->materials = array_values($this->serviceForm->materials);
     }
 
     public function mount(): void
@@ -111,11 +104,7 @@ new class extends Component
 
         if ($serviceId) {
             $service = app(ServiceQuery::class)->findWithMaterials($serviceId);
-            $this->materialRows = $service->materials->map(fn ($material): array => [
-                'product_id' => $material->product_id,
-                'default_quantity' => $material->default_quantity,
-            ])->all();
-            $this->serviceForm = [
+            $this->serviceForm->fill([
                 'service_category_id' => $service->service_category_id,
                 'name' => $service->name,
                 'description' => $service->description ?? '',
@@ -123,18 +112,13 @@ new class extends Component
                 'default_duration_min' => (string) $service->default_duration_min,
                 'is_active' => $service->is_active,
                 'internal_notes' => $service->internal_notes ?? '',
-            ];
+                'materials' => $service->materials->map(fn ($material): array => [
+                    'product_id' => $material->product_id,
+                    'default_quantity' => $material->default_quantity,
+                ])->all(),
+            ]);
         } else {
-            $this->materialRows = [];
-            $this->serviceForm = [
-                'service_category_id' => null,
-                'name' => '',
-                'description' => '',
-                'default_price' => '0',
-                'default_duration_min' => '30',
-                'is_active' => true,
-                'internal_notes' => '',
-            ];
+            $this->serviceForm->reset();
         }
 
         $this->showServiceModal = true;
@@ -142,32 +126,25 @@ new class extends Component
 
     public function saveService(): void
     {
-        $this->validate([
-            'serviceForm.service_category_id' => ['nullable', 'integer', 'exists:service_categories,id'],
-            'serviceForm.name' => ['required', 'string', 'max:255'],
-            'serviceForm.description' => ['nullable', 'string'],
-            'serviceForm.default_price' => ['required', 'numeric', 'decimal:0,2', 'min:0'],
-            'serviceForm.default_duration_min' => ['required', 'integer', 'min:0'],
-            'serviceForm.is_active' => ['required', 'boolean'],
-            'serviceForm.internal_notes' => ['nullable', 'string'],
-        ]);
+        $validated = $this->serviceForm->validate();
+        $serviceData = Arr::except($validated, ['materials']);
 
         if ($this->editingServiceId) {
             $service = app(ServiceQuery::class)->find($this->editingServiceId);
             app(\App\Actions\Services\UpdateService::class)->handle(
                 $service,
-                $this->serviceForm,
+                $serviceData,
             );
             app(\App\Actions\Services\UpdateServiceMaterials::class)->handle(
                 $service,
-                $this->materialRows,
+                $validated['materials'],
             );
             $message = __('services.service_updated');
         } else {
-            $service = app(\App\Actions\Services\CreateService::class)->handle($this->serviceForm);
+            $service = app(\App\Actions\Services\CreateService::class)->handle($serviceData);
             app(\App\Actions\Services\UpdateServiceMaterials::class)->handle(
                 $service,
-                $this->materialRows,
+                $validated['materials'],
             );
             $message = __('services.service_created');
         }
@@ -358,22 +335,22 @@ new class extends Component
                     </flux:field>
                     <div class="sm:col-span-2 space-y-3">
                         <flux:heading size="sm">{{ __('services.default_materials') }}</flux:heading>
-                        @foreach ($materialRows as $index => $row)
+                        @foreach ($serviceForm->materials as $index => $row)
                             <div class="grid grid-cols-12 gap-3 items-end" wire:key="material-row-{{ $index }}">
                                 <flux:field class="col-span-7">
                                     <flux:label>{{ __('services.product') }}</flux:label>
-                                    <flux:select wire:model="materialRows.{{ $index }}.product_id">
+                                    <flux:select wire:model="serviceForm.materials.{{ $index }}.product_id">
                                         <flux:select.option value="">{{ __('services.select_product') }}</flux:select.option>
                                         @foreach ($products as $product)
                                             <flux:select.option wire:key="service-material-product-{{ $product['id'] }}" value="{{ $product['id'] }}">{{ $product['name'] }}</flux:select.option>
                                         @endforeach
                                     </flux:select>
-                                    <flux:error name="materialRows.{{ $index }}.product_id" />
+                                    <flux:error name="serviceForm.materials.{{ $index }}.product_id" />
                                 </flux:field>
                                 <flux:field class="col-span-4">
                                     <flux:label>{{ __('services.quantity') }}</flux:label>
-                                    <flux:input type="number" min="0.001" step="0.001" wire:model="materialRows.{{ $index }}.default_quantity" />
-                                    <flux:error name="materialRows.{{ $index }}.default_quantity" />
+                                    <flux:input type="number" min="0.001" step="0.001" wire:model="serviceForm.materials.{{ $index }}.default_quantity" />
+                                    <flux:error name="serviceForm.materials.{{ $index }}.default_quantity" />
                                 </flux:field>
                                 <flux:button class="col-span-1" icon="trash" variant="ghost" color="red" wire:click="removeMaterialRow({{ $index }})" />
                             </div>

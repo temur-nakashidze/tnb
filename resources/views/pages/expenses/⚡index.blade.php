@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\Forms\ExpenseEntryForm;
 use App\Models\ExpenseCategory;
 use App\Queries\Expenses\ExpenseQuery;
 use Livewire\Attributes\Computed;
@@ -15,16 +16,7 @@ new class extends Component
     public array $suppliers = [];
     public bool $showExpenseModal = false;
     public bool $showCategoryModal = false;
-    public array $expenseForm = [
-        'expense_category_id' => null,
-        'description' => '',
-        'amount' => '',
-        'currency' => 'EUR',
-        'incurred_on' => '',
-        'payee' => '',
-        'supplier_id' => null,
-        'note' => '',
-    ];
+    public ExpenseEntryForm $expenseForm;
     public array $categoryForm = [
         'name' => '',
         'position' => 0,
@@ -37,8 +29,8 @@ new class extends Component
         $this->categories = $expenseQuery->activeCategories()->all();
         $this->suppliers = $expenseQuery->activeSuppliers()->all();
         $today = now()->format('Y-m-d');
-        $this->expenseForm['incurred_on'] = $today;
-        $this->expenseForm['currency'] = 'EUR';
+        $this->expenseForm->incurred_on = $today;
+        $this->expenseForm->currency = 'EUR';
     }
 
     #[Computed]
@@ -62,7 +54,7 @@ new class extends Component
     public function openExpenseModal(): void
     {
         $this->resetValidation();
-        $this->expenseForm = [
+        $this->expenseForm->fill([
             'expense_category_id' => null,
             'description' => '',
             'amount' => '',
@@ -71,32 +63,23 @@ new class extends Component
             'payee' => '',
             'supplier_id' => null,
             'note' => '',
-        ];
+        ]);
         $this->showExpenseModal = true;
     }
 
     public function saveExpense(): void
     {
-        $this->validate([
-            'expenseForm.expense_category_id' => ['required', 'integer', 'exists:expense_categories,id'],
-            'expenseForm.description' => ['required', 'string', 'max:255'],
-            'expenseForm.amount' => ['required', 'numeric', 'decimal:0,2', 'min:0.01'],
-            'expenseForm.currency' => ['required', 'string', 'size:3'],
-            'expenseForm.incurred_on' => ['required', 'date'],
-            'expenseForm.payee' => ['nullable', 'string', 'max:255'],
-            'expenseForm.supplier_id' => ['nullable', 'integer', 'exists:suppliers,id'],
-            'expenseForm.note' => ['nullable', 'string'],
-        ]);
+        $validated = $this->expenseForm->validate();
 
         app(\App\Actions\Expenses\RecordExpense::class)->handle([
-            'expense_category_id' => $this->expenseForm['expense_category_id'],
-            'description' => $this->expenseForm['description'],
-            'amount' => $this->expenseForm['amount'],
-            'currency' => $this->expenseForm['currency'],
-            'incurred_on' => $this->expenseForm['incurred_on'],
-            'payee' => $this->expenseForm['payee'] ?: null,
-            'supplier_id' => $this->expenseForm['supplier_id'],
-            'note' => $this->expenseForm['note'] ?: null,
+            'expense_category_id' => $validated['expense_category_id'],
+            'description' => $validated['description'],
+            'amount' => $validated['amount'],
+            'currency' => $validated['currency'],
+            'incurred_on' => $validated['incurred_on'],
+            'payee' => $validated['payee'] ?: null,
+            'supplier_id' => $validated['supplier_id'],
+            'note' => $validated['note'] ?: null,
             'request_key' => (string) Str::uuid(),
         ]);
 
