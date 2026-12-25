@@ -1,8 +1,8 @@
 <?php
 
 use App\Models\Service;
-use App\Models\StockMovement;
 use App\Queries\Services\ServiceMaterialCostQuery;
+use App\Queries\Inventory\StockQuery;
 use Livewire\Component;
 
 new class extends Component
@@ -21,30 +21,23 @@ new class extends Component
         $this->defaultPrice = (string) $service->default_price;
 
         $estimate = app(ServiceMaterialCostQuery::class)->estimate($service);
+        $stockByProduct = app(StockQuery::class)->quantities(array_map(
+            fn (array $row): int => $row['material']->product_id,
+            $estimate['rows'],
+        ));
 
         $this->materialRows = array_map(fn (array $row): array => [
             'product' => $row['material']->product,
             'quantity' => (string) $row['material']->default_quantity,
             'unit_cost' => $row['unit_cost'],
             'cost' => $row['cost'],
-            'stock' => $this->currentStock($row['material']->product_id),
+            'stock' => $stockByProduct[$row['material']->product_id],
         ], $estimate['rows']);
 
         $this->estimatedTotal = $estimate['total'];
         $this->estimatedUnknown = $estimate['unknown'];
     }
 
-    private function currentStock(int $productId): string
-    {
-        $balance = StockMovement::query()
-            ->where('product_id', $productId)
-            ->orderBy('occurred_at')
-            ->orderBy('id')
-            ->get()
-            ->reduce(fn (string $carry, StockMovement $movement): string => bcadd($carry, (string) $movement->quantity, 3), '0');
-
-        return rtrim(rtrim($balance, '0'), '.') ?: '0';
-    }
 };
 ?>
 

@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\Product;
-use App\Models\PurchaseItem;
 use App\Queries\Inventory\InventoryQuery;
 use App\Queries\Inventory\StockQuery;
 use Livewire\Component;
@@ -28,12 +27,7 @@ new class extends Component
         $this->stockLow = $stock['low'];
         $this->estimatedUnitCost = $inventoryQuery->estimatedUnitCost($product);
         $this->ledger = $inventoryQuery->ledger($product);
-        $this->purchaseItems = PurchaseItem::query()
-            ->where('product_id', $product->id)
-            ->with('purchase.supplier')
-            ->latest()
-            ->get()
-            ->all();
+        $this->purchaseItems = $inventoryQuery->purchaseItems($product)->all();
     }
 };
 ?>

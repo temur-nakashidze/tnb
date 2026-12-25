@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\ExpenseCategory;
-use App\Models\Supplier;
 use App\Queries\Expenses\ExpenseQuery;
 use Livewire\Attributes\Computed;
 use Illuminate\Support\Str;
@@ -34,8 +33,9 @@ new class extends Component
 
     public function mount(): void
     {
-        $this->categories = ExpenseCategory::query()->where('is_active', true)->orderBy('position')->orderBy('name')->get()->all();
-        $this->suppliers = Supplier::query()->where('is_active', true)->orderBy('name')->get()->all();
+        $expenseQuery = app(ExpenseQuery::class);
+        $this->categories = $expenseQuery->activeCategories()->all();
+        $this->suppliers = $expenseQuery->activeSuppliers()->all();
         $today = now()->format('Y-m-d');
         $this->expenseForm['incurred_on'] = $today;
         $this->expenseForm['currency'] = 'EUR';
@@ -130,7 +130,7 @@ new class extends Component
         ]);
 
         $this->showCategoryModal = false;
-        $this->categories = ExpenseCategory::query()->where('is_active', true)->orderBy('position')->orderBy('name')->get()->all();
+        $this->categories = app(ExpenseQuery::class)->activeCategories()->all();
         $this->dispatch('notify', message: $category->is_active ? __('expenses.category_activated') : __('expenses.category_deactivated'));
     }
 };

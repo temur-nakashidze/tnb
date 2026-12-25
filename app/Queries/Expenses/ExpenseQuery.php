@@ -3,10 +3,25 @@
 namespace App\Queries\Expenses;
 
 use App\Models\Expense;
+use App\Models\ExpenseCategory;
+use App\Models\Supplier;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 
 class ExpenseQuery
 {
+    /** @return Collection<int, ExpenseCategory> */
+    public function activeCategories(): Collection
+    {
+        return ExpenseCategory::query()->where('is_active', true)->orderBy('position')->orderBy('name')->get();
+    }
+
+    /** @return Collection<int, Supplier> */
+    public function activeSuppliers(): Collection
+    {
+        return Supplier::query()->where('is_active', true)->orderBy('name')->get();
+    }
+
     public function expenses(): LengthAwarePaginator
     {
         return Expense::query()

@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\Appointment;
+use App\Queries\Calendar\AppointmentHistoryQuery;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -28,13 +28,8 @@ new #[Title('Cancelled appointments')] class extends Component
 
     public function loadAppointments(): void
     {
-        $this->appointments = Appointment::query()
-            ->with('client')
-            ->whereIn('status', $this->status === 'cancelled' ? ['cancelled'] : ['no_show'])
-            ->when($this->search, fn ($q) => $q->whereHas('client', fn ($c) => $c->where('name', 'like', '%'.$this->search.'%')))
-            ->orderByDesc('cancelled_at')
-            ->orderByDesc('id')
-            ->get();
+        $this->appointments = app(AppointmentHistoryQuery::class)
+            ->cancelledOrNoShow($this->status, $this->search);
     }
 };
 ?>

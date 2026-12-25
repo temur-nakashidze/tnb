@@ -4,6 +4,7 @@ namespace App\Queries\Inventory;
 
 use App\Models\Product;
 use App\Models\ProductCategory;
+use App\Models\PurchaseItem;
 use App\Models\StockCostLayer;
 use App\Models\StockMovement;
 use Illuminate\Database\Eloquent\Collection;
@@ -106,6 +107,16 @@ class InventoryQuery
     public function findCategory(int $categoryId): ProductCategory
     {
         return ProductCategory::query()->findOrFail($categoryId);
+    }
+
+    /** @return Collection<int, PurchaseItem> */
+    public function purchaseItems(Product $product): Collection
+    {
+        return PurchaseItem::query()
+            ->where('product_id', $product->id)
+            ->with('purchase.supplier')
+            ->latest()
+            ->get();
     }
 
     public function ledger(Product $product): array
