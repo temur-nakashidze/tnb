@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'title' => 'ფინანსები',
+    'overview' => 'მიმოხილვა',
+    'ledger' => 'ფინანსური ჟურნალი',
     'from_date' => 'From date',
     'to_date' => 'To date',
     'money_in' => 'Money in',

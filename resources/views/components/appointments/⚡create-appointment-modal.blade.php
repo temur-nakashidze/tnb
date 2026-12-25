@@ -43,9 +43,26 @@ new class extends Component
     }
 
     #[On('open-create-appointment')]
-    public function open(): void
+    public function open(?string $date = null, ?string $time = null): void
     {
         $this->mount();
+
+        if ($date !== null || $time !== null) {
+            $validated = validator(compact('date', 'time'), [
+                'date' => ['required', 'date_format:Y-m-d'],
+                'time' => ['required', 'date_format:H:i'],
+            ])->validate();
+
+            $this->date = $validated['date'];
+            $this->startTime = $validated['time'];
+            $this->endTime = '';
+            $this->resetValidation();
+        } else {
+            $this->date = '';
+            $this->startTime = '';
+            $this->endTime = '';
+        }
+
         $this->modal('create-appointment')->show();
     }
 
@@ -163,6 +180,7 @@ new class extends Component
         ]);
 
         $this->dispatch('notify', message: __('appointments.appointment_created'));
+        $this->dispatch('appointments-changed');
         $this->mount();
     }
 };
@@ -188,7 +206,7 @@ new class extends Component
                             <flux:field>
                                 <div class="flex items-center">
 
-                                    <flux:label badge="Required" badge:size="sm">{{ __('appointments.client') }}</flux:label>
+                                    <flux:label :badge="__('common.required')" badge:size="sm">{{ __('appointments.client') }}</flux:label>
                                     <flux:spacer />
                                     <flux:button variant="ghost" wire:click="toggleNewClient" size="xs">+
                                         {{ __('appointments.quick_add') }}
@@ -221,24 +239,24 @@ new class extends Component
                             </flux:field>
                             <div class="flex items-center gap-4">
                                 <flux:field class="w-full">
-                                    <flux:label badge="Required" badge:size="sm">{{ __('appointments.date') }}</flux:label>
+                                <flux:label :badge="__('common.required')" badge:size="sm">{{ __('appointments.date') }}</flux:label>
                                     <flux:input type="date" wire:model="date" max="2999-12-31" required />
                                     <flux:error name="date" />
                                 </flux:field>
                                 <flux:field class="w-full">
-                                    <flux:label badge="Required" badge:size="sm">{{ __('appointments.start_time') }}</flux:label>
+                                <flux:label :badge="__('common.required')" badge:size="sm">{{ __('appointments.start_time') }}</flux:label>
                                     <flux:input type="time" wire:model="startTime" required />
                                     <flux:error name="startTime" />
                                 </flux:field>
                                 <flux:field class="w-full">
-                                    <flux:label badge="Required" badge:size="sm">{{ __('appointments.end_time') }}</flux:label>
+                                <flux:label :badge="__('common.required')" badge:size="sm">{{ __('appointments.end_time') }}</flux:label>
                                     <flux:input type="time" wire:model="endTime" required />
                                     <flux:error name="endTime" />
                                 </flux:field>
                             </div>
 
                             <flux:field>
-                                <flux:label badge="Required" badge:size="sm">{{ __('appointments.services') }}</flux:label>
+                                <flux:label :badge="__('common.required')" badge:size="sm">{{ __('appointments.services') }}</flux:label>
                                 <flux:item.group>
                                     @forelse ($selectedServices as $index => $service)
                                         <flux:item wire:key="service-{{ $service['service_id'] }}">

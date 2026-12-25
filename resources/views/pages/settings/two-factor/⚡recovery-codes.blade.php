@@ -56,7 +56,7 @@ new class extends Component {
             <flux:heading size="lg" level="3">{{ __('2FA recovery codes') }}</flux:heading>
         </div>
         <flux:text variant="subtle">
-            {{ __('Recovery codes let you regain access if you lose your 2FA device. Store them in a secure password manager.') }}
+            {{ __('auth.recovery_codes_description') }}
         </flux:text>
     </div>
 
@@ -115,7 +115,7 @@ new class extends Component {
                     <div
                         class="grid gap-1 p-4 font-mono text-sm rounded-lg bg-zinc-100 dark:bg-white/5"
                         role="list"
-                        aria-label="{{ __('Recovery codes') }}"
+                                aria-label="{{ __('auth.recovery_codes') }}"
                     >
                         @foreach($recoveryCodes as $code)
                             <div

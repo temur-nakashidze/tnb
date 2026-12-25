@@ -200,7 +200,7 @@ new class extends Component {
                             name="code"
                             wire:model="code"
                             length="6"
-                            label="OTP Code"
+                            :label="__('auth.otp_code')"
                             label:sr-only
                             class="mx-auto"
                         />

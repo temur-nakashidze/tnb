@@ -38,8 +38,8 @@
 
             <div x-show="showRecoveryInput">
                 <x-auth-header
-                    :title="__('Recovery code')"
-                    :description="__('Please confirm access to your account by entering one of your emergency recovery codes.')"
+                    :title="__('auth.recovery_code')"
+                    :description="__('auth.recovery_code_description')"
                 />
             </div>
 
@@ -53,7 +53,7 @@
                                 x-model="code"
                                 length="6"
                                 name="code"
-                                label="OTP Code"
+                                :label="__('auth.otp_code')"
                                 label:sr-only
                                 class="mx-auto"
                              />

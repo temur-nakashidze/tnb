@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'title' => 'Finances',
+    'overview' => 'Overview',
+    'ledger' => 'Ledger',
     'from_date' => 'From date',
     'to_date' => 'To date',
     'money_in' => 'Money in',

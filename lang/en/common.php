@@ -26,4 +26,5 @@ return [
     'done' => 'Done',
     'reset_all' => 'Reset all',
     'export' => 'Export',
+    'required' => 'Required',
 ];

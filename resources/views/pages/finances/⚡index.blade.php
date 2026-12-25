@@ -94,10 +94,10 @@ new class extends Component
     <x-page-header>
         <x-slot:title>
             <div class="flex items-center gap-4">
-                Finances
+                {{ __('finances.title') }}
                 <flux:radio.group size="sm" variant="segmented" wire:model.live="tab">
-                    <flux:radio value="overview" label="Overview" checked></flux:radio>
-                    <flux:radio value="ledger" label="Ledger"></flux:radio>
+                    <flux:radio value="overview" :label="__('finances.overview')" checked></flux:radio>
+                    <flux:radio value="ledger" :label="__('finances.ledger')"></flux:radio>
                 </flux:radio.group>
             </div>
         </x-slot:title>

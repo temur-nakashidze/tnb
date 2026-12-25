@@ -26,4 +26,5 @@ return [
     'done' => 'დასრულებული',
     'reset_all' => 'ყველა აღდგენა',
     'export' => 'Export',
+    'required' => 'სავალდებულო',
 ];
