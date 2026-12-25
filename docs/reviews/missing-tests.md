@@ -21,6 +21,7 @@
 - **File and lines:** `tests/Feature/Auth/EmailVerificationTest.php:21-26`
 - **Reproduce:** Run `php artisan test --compact`; the request to `appearance.edit` returns HTTP 200 instead of redirecting to `verification.notice`.
 - **Smallest fix:** Verify the route’s intended `verified` middleware behavior and correct the route or test accordingly; retain a regression assertion for the chosen behavior.
+- **Phase 2:** Implemented Laravel’s `MustVerifyEmail` contract on the user model. Existing verification feature tests now pass (5 tests), including the unverified-route redirect assertion.
 
 ### Medium — Zap schedule synchronization has no direct regression coverage
 

@@ -32,6 +32,7 @@ Phase 1 identified 10 high, 10 medium, and 1 low finding. One high finding about
 - [x] Stock: reversals must refer to the same product and equal-and-opposite quantity, and each movement can be reversed once. Inventory product tests passed (11); Pint passed. Full suite at that point: 229 passed, 5 failed, 3 errors, 2 skipped.
 - [x] Missing tests: calendar tests now target the current query contract. All three calendar tests passed; Pint passed. Full suite at that point: 232 passed, 5 failed, 0 errors, 2 skipped.
 - [x] Missing tests: appointment edit test now asserts stored UTC and configured local time separately. The focused test passed; Pint passed. Full suite: 233 passed, 4 failed, 0 errors, 2 skipped. Remaining failures are email verification and three dashboard assertions.
-- Commits: `a892d46` payment allocation ownership; `f78ef9e` refund ownership; `c131de5` flexible appointment charge decision; `62cea96` EUR-only currency validation; `0944cd0` stock reversal integrity; `5fba5f7` calendar test contract; appointment timezone test fix pending commit.
+- [x] Missing tests: user model now implements Laravel `MustVerifyEmail`; all five email verification tests pass. Pint passed. Full suite: 234 passed, 3 failed, 0 errors, 2 skipped; the remaining failures are dashboard assertions.
+- Commits: `a892d46` payment allocation ownership; `f78ef9e` refund ownership; `c131de5` flexible appointment charge decision; `62cea96` EUR-only currency validation; `0944cd0` stock reversal integrity; `5fba5f7` calendar test contract; `7889938` appointment timezone assertions; email verification fix pending commit.
 - Withdrawn after clarification: charge allocations may exceed the current/default appointment charge; the excess remains a charge, not an automatic tip.
-- Remaining actionable findings: 14.
+- Remaining actionable findings: 13.
