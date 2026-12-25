@@ -7,6 +7,7 @@ use App\Models\StockMovement;
 use App\Queries\Inventory\InventoryQuery;
 use App\Queries\Inventory\StockQuery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
@@ -129,6 +130,41 @@ test('negative stock is allowed and idempotent request keys create one movement'
         ->and($stock['quantity'])->toBe('-3')
         ->and($stock['negative'])->toBeTrue()
         ->and($stock['low'])->toBeTrue();
+});
+
+test('a stock reversal must exactly reverse the same product once', function () {
+    $product = Product::factory()->create(['unit' => 'pcs']);
+    $otherProduct = Product::factory()->create(['unit' => 'pcs']);
+    $original = app(RecordStockMovement::class)->handle([
+        'product_id' => $product->id,
+        'type' => 'manual_increase',
+        'quantity' => '5.000',
+        'reason' => 'Opening stock',
+        'occurred_at' => '2026-12-22 10:00:00',
+        'request_key' => 'reversal-original',
+    ]);
+    $action = app(RecordStockMovement::class);
+
+    $reversal = [
+        'product_id' => $product->id,
+        'type' => 'correction',
+        'quantity' => '-5.000',
+        'reason' => 'Reverse opening stock',
+        'occurred_at' => '2026-12-22 11:00:00',
+        'reverses_id' => $original->id,
+        'request_key' => 'reversal-invalid',
+    ];
+
+    expect(fn () => $action->handle([...$reversal, 'product_id' => $otherProduct->id]))
+        ->toThrow(ValidationException::class);
+    expect(fn () => $action->handle([...$reversal, 'quantity' => '-4.000']))
+        ->toThrow(ValidationException::class);
+
+    $action->handle([...$reversal, 'request_key' => 'reversal-valid']);
+    expect(fn () => $action->handle([...$reversal, 'request_key' => 'reversal-duplicate']))
+        ->toThrow(ValidationException::class);
+
+    expect(StockMovement::count())->toBe(2);
 });
 
 test('the inventory UI records an adjustment and shows projected negative stock', function () {

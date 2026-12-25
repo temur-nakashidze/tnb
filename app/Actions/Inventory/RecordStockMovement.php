@@ -67,6 +67,28 @@ class RecordStockMovement
         }
 
         return DB::transaction(function () use ($validated, $product, $quantity): StockMovement {
+            if (isset($validated['reverses_id'])) {
+                $original = StockMovement::query()
+                    ->lockForUpdate()
+                    ->findOrFail($validated['reverses_id']);
+
+                $alreadyReversed = StockMovement::query()
+                    ->where('reverses_id', $original->id)
+                    ->exists();
+
+                if (
+                    $original->product_id !== $product->id
+                    || bccomp(bcadd((string) $original->quantity, $quantity, 3), '0', 3) !== 0
+                    || $alreadyReversed
+                ) {
+                    throw ValidationException::withMessages([
+                        'reverses_id' => __('validation.exists', [
+                            'attribute' => __('inventory.stock_movement'),
+                        ]),
+                    ]);
+                }
+            }
+
             return StockMovement::create([
                 'product_id' => $product->id,
                 'quantity' => $quantity,
