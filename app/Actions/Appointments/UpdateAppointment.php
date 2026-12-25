@@ -2,6 +2,7 @@
 
 namespace App\Actions\Appointments;
 
+use App\DTOs\Money;
 use App\Models\Appointment;
 use App\Support\LocalTime;
 use Illuminate\Support\Facades\DB;
@@ -51,10 +52,9 @@ class UpdateAppointment
                     ]);
                 }
 
-                $agreedPrice = $service['agreed_price'] ?? null;
-                $agreedPrice = $agreedPrice === null ? $appointmentService->list_price_snapshot : (string) $agreedPrice;
-                $agreedPrice = rtrim(rtrim($agreedPrice, '0'), '.') ?: '0';
-                $agreedPrice = bcadd($agreedPrice, '0', 2);
+                $agreedPrice = isset($service['agreed_price'])
+                    ? Money::of((string) $service['agreed_price'])
+                    : $appointmentService->list_price_snapshot;
 
                 $appointmentService->update([
                     'agreed_price' => $agreedPrice,

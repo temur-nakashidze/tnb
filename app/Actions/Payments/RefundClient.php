@@ -2,6 +2,7 @@
 
 namespace App\Actions\Payments;
 
+use App\DTOs\Money;
 use App\Models\ClientCreditMovement;
 use App\Models\ClientPaymentAllocation;
 use App\Models\Refund;
@@ -32,7 +33,7 @@ class RefundClient
             'request_key' => ['required', 'string', 'max:100', 'unique:refunds,request_key'],
         ])->validate();
 
-        $amount = bcadd((string) $validated['amount'], '0', 2);
+        $amount = Money::of((string) $validated['amount']);
 
         if ($validated['source'] === 'payment') {
             $allocation = ClientPaymentAllocation::query()
@@ -48,7 +49,7 @@ class RefundClient
             }
 
             $refundable = $this->refundableAmount((int) $validated['client_payment_allocation_id']);
-            if (bccomp($amount, $refundable, 2) > 0) {
+            if ($amount->compareTo(Money::of($refundable)) > 0) {
                 throw ValidationException::withMessages([
                     'amount' => __('refunds.amount_exceeds_refundable', ['refundable' => $refundable]),
                 ]);
@@ -57,7 +58,7 @@ class RefundClient
 
         if ($validated['source'] === 'credit') {
             $balance = $this->balance($validated['client_id']);
-            if (bccomp($amount, $balance, 2) > 0) {
+            if ($amount->compareTo(Money::of($balance)) > 0) {
                 throw ValidationException::withMessages([
                     'amount' => __('credits.insufficient_credit_balance', ['balance' => $balance]),
                 ]);
@@ -84,14 +85,14 @@ class RefundClient
         });
     }
 
-    private function refundCredit(string $clientId, string $amount, string $refundedAt, int $refundId, ?string $note): void
+    private function refundCredit(string $clientId, Money $amount, string $refundedAt, int $refundId, ?string $note): void
     {
         $balance = ClientCreditMovement::query()
             ->where('client_id', $clientId)
             ->sum('amount');
-        $balance = bcadd((string) $balance, '0', 2);
+        $balance = Money::fromMinorUnits((int) $balance);
 
-        if (bccomp($amount, $balance, 2) > 0) {
+        if ($amount->compareTo($balance) > 0) {
             throw ValidationException::withMessages([
                 'amount' => __('credits.insufficient_credit_balance', ['balance' => $balance]),
             ]);
@@ -100,7 +101,7 @@ class RefundClient
         ClientCreditMovement::create([
             'client_id' => $clientId,
             'type' => 'refund',
-            'amount' => '-'.bcadd((string) $amount, '0', 2),
+            'amount' => $amount->negate(),
             'appointment_id' => null,
             'client_payment_id' => null,
             'refund_id' => $refundId,
@@ -113,15 +114,15 @@ class RefundClient
     public function refundableAmount(int $allocationId): string
     {
         $allocation = ClientPaymentAllocation::findOrFail($allocationId);
-        $allocationAmount = bcadd((string) $allocation->amount, '0', 2);
+        $allocationAmount = $allocation->amount;
 
         $refunded = Refund::query()
             ->where('client_payment_allocation_id', $allocationId)
             ->where('source', 'payment')
             ->sum('amount');
-        $refunded = bcadd((string) $refunded, '0', 2);
+        $refunded = Money::fromMinorUnits((int) $refunded);
 
-        return bcsub($allocationAmount, $refunded, 2);
+        return $allocationAmount->subtract($refunded)->amount();
     }
 
     public function balance(int $clientId): string
@@ -130,6 +131,6 @@ class RefundClient
             ->where('client_id', $clientId)
             ->sum('amount');
 
-        return bcadd((string) $balance, '0', 2);
+        return Money::fromMinorUnits((int) $balance)->amount();
     }
 }

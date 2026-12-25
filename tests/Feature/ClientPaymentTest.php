@@ -32,12 +32,12 @@ test('a partial payment reduces the appointment debt', function () {
     ]);
 
     expect(ClientPayment::count())->toBe(1)
-        ->and(bcadd((string) ClientPaymentAllocation::where('kind', 'charge')->sum('amount'), '0', 2))->toBe('100.00');
+        ->and(ClientPaymentAllocation::where('kind', 'charge')->sum('amount'))->toBe(10000);
 
     $appointment->refresh();
     $charge = $appointment->allocations()->where('kind', 'charge')->sum('amount');
-    expect(bcadd((string) $charge, '0', 2))->toBe('100.00');
-    expect(bcsub('180.00', bcadd((string) $charge, '0', 2), 2))->toBe('80.00');
+    expect($charge)->toBe(10000)
+        ->and(18000 - $charge)->toBe(8000);
 });
 
 test('a payment cannot allocate funds to another client appointment', function () {
@@ -114,8 +114,8 @@ test('multiple payments accumulate against the charge', function () {
     ]);
 
     $charge = $appointment->allocations()->where('kind', 'charge')->sum('amount');
-    expect(bcadd((string) $charge, '0', 2))->toBe('110.00')
-        ->and(bcsub('180.00', bcadd((string) $charge, '0', 2), 2))->toBe('70.00');
+    expect($charge)->toBe(11000)
+        ->and(18000 - $charge)->toBe(7000);
 });
 
 test('excess cash is kept as client credit, not tip', function () {
@@ -138,13 +138,13 @@ test('excess cash is kept as client credit, not tip', function () {
         'credit_amount' => '10.00',
     ]);
 
-    expect(bcadd((string) ClientCreditMovement::where('client_id', $client->id)
+    expect(ClientCreditMovement::where('client_id', $client->id)
         ->where('type', 'deposit')
-        ->sum('amount'), '0', 2))->toBe('10.00');
+        ->sum('amount'))->toBe(1000);
 
     $charge = $appointment->allocations()->where('kind', 'charge')->sum('amount');
-    expect(bcadd((string) $charge, '0', 2))->toBe('150.00')
-        ->and(bcsub('150.00', bcadd((string) $charge, '0', 2), 2))->toBe('0.00');
+    expect($charge)->toBe(15000)
+        ->and(15000 - $charge)->toBe(0);
 });
 
 test('double submit with same request_key is idempotent', function () {
@@ -197,9 +197,9 @@ test('charge, tip and credit split sums to the payment amount', function () {
     ]);
 
     $payment = ClientPayment::first();
-    expect($payment->amount)->toBe('180.00')
-        ->and(bcadd((string) $payment->allocations()->where('kind', 'tip')->sum('amount'), '0', 2))->toBe('10.00')
-        ->and(bcadd((string) ClientCreditMovement::where('type', 'deposit')->sum('amount'), '0', 2))->toBe('20.00');
+    expect($payment->amount->amount())->toBe('180.00')
+        ->and($payment->allocations()->where('kind', 'tip')->sum('amount'))->toBe(1000)
+        ->and(ClientCreditMovement::where('type', 'deposit')->sum('amount'))->toBe(2000);
 });
 
 test('a tip never reduces debt and never becomes credit', function () {
@@ -224,7 +224,7 @@ test('a tip never reduces debt and never becomes credit', function () {
     ]);
 
     $charge = $appointment->allocations()->where('kind', 'charge')->sum('amount');
-    expect(bcadd((string) $charge, '0', 2))->toBe('150.00')
-        ->and(bcsub('150.00', bcadd((string) $charge, '0', 2), 2))->toBe('0.00')
+    expect($charge)->toBe(15000)
+        ->and(15000 - $charge)->toBe(0)
         ->and(ClientCreditMovement::count())->toBe(0);
 });

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\MoneyCast;
 use Database\Factories\ServiceConsumptionFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -26,7 +27,7 @@ class ServiceConsumption extends Model
     {
         return [
             'quantity' => 'decimal:3',
-            'cost_total' => 'decimal:2',
+            'cost_total' => MoneyCast::class.':none',
             'cost_incomplete' => 'boolean',
         ];
     }

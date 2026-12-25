@@ -54,13 +54,13 @@ test('an appointment can be created with multiple services and snapshots', funct
 
     expect($appointment->client_id)->toBe($client->id)
         ->and($appointment->status)->toBe('scheduled')
-        ->and($appointment->final_charge)->toBe('370.00')
+        ->and($appointment->final_charge->amount())->toBe('370.00')
         ->and($appointment->services)->toHaveCount(2);
 
     $svc1 = $appointment->services()->where('service_id', $service1->id)->firstOrFail();
     expect($svc1->name_snapshot)->toBe('Lip Filler')
-        ->and($svc1->list_price_snapshot)->toBe('170.00')
-        ->and($svc1->agreed_price)->toBe('170.00')
+        ->and($svc1->list_price_snapshot->amount())->toBe('170.00')
+        ->and($svc1->agreed_price->amount())->toBe('170.00')
         ->and($svc1->duration_min_snapshot)->toBe(45);
 });
 
@@ -93,7 +93,7 @@ test('final charge defaults to sum of price snapshots', function () {
         ],
     ]);
 
-    expect($appointment->final_charge)->toBe('150.00');
+    expect($appointment->final_charge->amount())->toBe('150.00');
 });
 
 test('service snapshots survive catalogue price edits', function () {
@@ -113,7 +113,7 @@ test('service snapshots survive catalogue price edits', function () {
     $service->update(['default_price' => '999.00']);
 
     $svc = $appointment->services()->firstOrFail();
-    expect($svc->list_price_snapshot)->toBe('150.00')
+    expect($svc->list_price_snapshot->amount())->toBe('150.00')
         ->and($svc->name_snapshot)->toBe($service->fresh()->name);
 });
 
@@ -183,6 +183,6 @@ test('livewire create-appointment modal renders and saves via action', function 
 
     expect(Appointment::count())->toBe(1);
     $appointment = Appointment::first();
-    expect($appointment->final_charge)->toBe('150.00')
+    expect($appointment->final_charge->amount())->toBe('150.00')
         ->and($appointment->services)->toHaveCount(1);
 });

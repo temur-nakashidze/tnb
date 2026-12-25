@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Forms;
 
+use App\DTOs\Money;
 use Livewire\Form;
 
 class AppointmentPaymentForm extends Form
@@ -60,11 +61,11 @@ class AppointmentPaymentForm extends Form
 
     private function recalculateSplit(): void
     {
-        $total = bcadd($this->amount !== '' ? $this->amount : '0', '0', 2);
-        $charge = bcadd($this->charge_amount !== '' ? $this->charge_amount : '0', '0', 2);
-        $tip = bcadd($this->tip_amount !== '' ? $this->tip_amount : '0', '0', 2);
-        $credit = bcsub($total, bcadd($charge, $tip, 2), 2);
+        $total = Money::of($this->amount !== '' ? $this->amount : '0');
+        $charge = Money::of($this->charge_amount !== '' ? $this->charge_amount : '0');
+        $tip = Money::of($this->tip_amount !== '' ? $this->tip_amount : '0');
+        $credit = $total->subtract($charge->add($tip));
 
-        $this->credit_amount = bccomp($credit, '0', 2) < 0 ? '0.00' : $credit;
+        $this->credit_amount = $credit->isNegative() ? '0.00' : $credit->amount();
     }
 }

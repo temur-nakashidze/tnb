@@ -39,7 +39,7 @@ test('a later supplier payment reduces payable without adding stock', function (
     $purchase->load('payments');
     $query = app(SupplierPayableQuery::class);
 
-    expect($payment->amount)->toBe('40.00')
+    expect($payment->amount->amount())->toBe('40.00')
         ->and($query->purchasePayable($purchase))->toBe('60.00')
         ->and($query->purchaseStatus($purchase))->toBe('partial')
         ->and(StockMovement::count())->toBe($stockCount);

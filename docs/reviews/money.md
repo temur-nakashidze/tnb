@@ -31,6 +31,7 @@
 - **Convention:** With the configured SQLite database, money arithmetic must use decimal-safe strings and must not pass through floats.
 - **Docs reference:** Laravel Boost search, Laravel 13 `Queries → Aggregates`; installed framework `Illuminate\Database\Query\Builder::numericAggregate()` casts decimal aggregate results to `float`.
 - **Smallest fix:** Fetch the decimal strings and sum them with BCMath (or use an integer-minor-unit representation consistently).
+- **Phase 2:** Replaced decimal amount columns with integer minor units in a new migration. SQL `SUM` remains and now aggregates integer cents; payment, credit, debt, payable, expense, dashboard, and report calculations use integer-backed `Money` values. Six-decimal FIFO unit rates are stored as scaled integer micros to retain sub-cent precision. Legacy decimal amounts convert without changing their value; the final service cost rounds half-up to cents.
 
 ### Medium — Allocation and client-credit ledger rows do not store currency
 
@@ -38,6 +39,7 @@
 - **Reproduce:** Record a client deposit with a currency other than EUR; the validator accepts it, but the created credit movement has no currency column. Payment allocations likewise keep an amount without a currency snapshot.
 - **Convention:** Money columns carry an ISO currency so future currencies do not require a schema redesign.
 - **Smallest fix:** For the current EUR-only release, reject non-EUR input. To meet the schema convention for future currencies, add currency to both tables and snapshot it when writing; this requires a new migration.
+- **Withdrawn after operator decision:** v1 remains EUR-only and does not add currency columns. The future office-owned currency model is context only and is not implemented here.
 
 ### Medium — Refund, credit-application, and supplier-payment limits are checked before their write transactions
 

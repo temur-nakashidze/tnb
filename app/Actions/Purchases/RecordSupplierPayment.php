@@ -2,6 +2,7 @@
 
 namespace App\Actions\Purchases;
 
+use App\DTOs\Money;
 use App\Models\Purchase;
 use App\Models\SupplierPayment;
 use Illuminate\Support\Facades\DB;
@@ -30,16 +31,16 @@ class RecordSupplierPayment
         ])->validate();
 
         $purchase = Purchase::with('payments')->findOrFail($validated['purchase_id']);
-        $amount = bcadd((string) $validated['amount'], '0', 2);
-        $paid = '0';
+        $amount = Money::of((string) $validated['amount']);
+        $paid = Money::zero();
 
         foreach ($purchase->payments as $payment) {
-            $paid = bcadd($paid, (string) $payment->amount, 2);
+            $paid = $paid->add($payment->amount);
         }
 
-        $payable = bcsub((string) $purchase->total_cost, $paid, 2);
+        $payable = $purchase->total_cost->subtract($paid);
 
-        if (bccomp($amount, $payable, 2) > 0) {
+        if ($amount->compareTo($payable) > 0) {
             throw ValidationException::withMessages([
                 'amount' => __('purchases.payment_exceeds_payable'),
             ]);

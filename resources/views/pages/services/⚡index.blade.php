@@ -89,7 +89,7 @@ new class extends Component
             'name' => $service->name,
             'service_category_id' => $service->service_category_id,
             'category_name' => $service->category?->name,
-            'default_price' => $service->default_price,
+            'default_price' => $service->default_price->amount(),
             'default_duration_min' => $service->default_duration_min,
             'is_active' => $service->is_active,
         ])->all();
@@ -119,7 +119,7 @@ new class extends Component
                 'service_category_id' => $service->service_category_id,
                 'name' => $service->name,
                 'description' => $service->description ?? '',
-                'default_price' => $service->default_price,
+                'default_price' => $service->default_price->amount(),
                 'default_duration_min' => (string) $service->default_duration_min,
                 'is_active' => $service->is_active,
                 'internal_notes' => $service->internal_notes ?? '',

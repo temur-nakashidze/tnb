@@ -37,7 +37,7 @@ class CalendarQuery
                 'status' => $a->status,
                 'client' => $a->client->name,
                 'phone' => $a->client->phone,
-                'final_charge' => $a->final_charge,
+                'final_charge' => $a->final_charge->amount(),
                 'currency' => $a->currency,
                 'url' => route('appointments.show', $a->id),
             ],

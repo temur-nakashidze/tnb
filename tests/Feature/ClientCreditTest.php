@@ -23,7 +23,7 @@ test('an advance deposit without appointment creates a positive credit movement'
     ]);
 
     expect($movement->type)->toBe('deposit')
-        ->and($movement->amount)->toBe('250.00')
+        ->and($movement->amount->amount())->toBe('250.00')
         ->and($movement->appointment_id)->toBeNull()
         ->and($movement->client_payment_id)->toBeNull();
 
@@ -66,7 +66,7 @@ test('applying credit reduces the available balance', function () {
     ]);
 
     expect($movement->type)->toBe('applied')
-        ->and($movement->amount)->toBe('-200.00')
+        ->and($movement->amount->amount())->toBe('-200.00')
         ->and($movement->appointment_id)->toBe($appointment->id);
 
     expect(app(ApplyClientCredit::class)->balance($client->id))->toBe('50.00');

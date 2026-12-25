@@ -2,6 +2,7 @@
 
 namespace App\Actions\Payments;
 
+use App\DTOs\Money;
 use App\Models\ClientCreditMovement;
 use Illuminate\Support\Facades\DB;
 
@@ -27,7 +28,7 @@ class RecordClientDeposit
         ])->validate();
 
         return DB::transaction(function () use ($validated): ClientCreditMovement {
-            $amount = bcadd((string) $validated['amount'], '0', 2);
+            $amount = Money::of((string) $validated['amount']);
 
             return ClientCreditMovement::create([
                 'client_id' => $validated['client_id'],

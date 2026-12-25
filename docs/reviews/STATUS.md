@@ -40,6 +40,8 @@ Phase 1 identified 10 high, 10 medium, and 1 low finding. One high finding about
 - [x] Test stability: dashboard tests with fixed dates use the custom period instead of wall-clock “today”. Dashboard tests passed (7); Pint passed. Full suite now passes: 240 passed, 2 skipped.
 - [x] Missing tests: Zap schedule sync has direct regression coverage for local schedule times, update replacement, cancellation removal, and explicit removal. Both tests passed; Pint passed. Full suite: 242 passed, 2 skipped.
 - [x] Laravel/Livewire conventions: moved the reported component read queries into Query classes; service material stock quantities are batched. Focused feature tests passed (30); Pint passed. Full suite: 242 passed, 2 skipped.
-- Commits: `a892d46`, `f78ef9e`, `c131de5`, `62cea96`, `0944cd0`, `5fba5f7`, `7889938`, `1758d40`, `c73e639`, `39a060b`, `879aebb`, `a99c8ec`, `46a9a0b`, `986fcc1`; Zap tests pending commit.
+- [x] Money storage and arithmetic: migrated 15 amount/rate columns to integer minor units or scaled FIFO unit-cost integers; retained integer SQL `SUM`, preserved legacy amounts, and rounded final service cost half-up to cents. Five focused migration/money tests and 104 focused finance, purchase, appointment, report, and FIFO tests passed; Pint passed. Full suite: 247 passed, 2 skipped.
+- Commits: `a892d46`, `f78ef9e`, `c131de5`, `62cea96`, `0944cd0`, `5fba5f7`, `7889938`, `1758d40`, `c73e639`, `39a060b`, `879aebb`, `a99c8ec`, `46a9a0b`, `986fcc1`, `5d0da6e`, `00b55b0`.
 - Withdrawn after clarification: charge allocations may exceed the current/default appointment charge; the excess remains a charge, not an automatic tip.
-- Remaining actionable findings: 6.
+- Remaining actionable findings: 4.
+- Approved decisions implemented so far: integer minor units use unsigned storage where values cannot be negative and signed storage for client-credit ledger movements; v1 remains EUR-only with no currency or office columns. Manual decreases still await their separate FIFO write-off finding.

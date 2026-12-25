@@ -26,11 +26,13 @@ class MoneyCast implements CastsAttributes
             return null;
         }
 
-        if (! is_string($value) && ! is_int($value) && ! is_float($value)) {
+        if (! is_string($value) && ! is_int($value)) {
             throw new InvalidArgumentException("Invalid database value for [{$key}].");
         }
 
-        $currencyCode = $attributes[$this->currencyAttribute] ?? Currency::Eur->value;
+        $currencyCode = $this->currencyAttribute === 'none'
+            ? Currency::Eur->value
+            : ($attributes[$this->currencyAttribute] ?? Currency::Eur->value);
 
         if (! is_string($currencyCode)) {
             $currencyCode = Currency::Eur->value;
@@ -42,16 +44,16 @@ class MoneyCast implements CastsAttributes
             throw new InvalidArgumentException("Unsupported currency [{$currencyCode}].");
         }
 
-        $rawAmount = is_float($value)
-            ? number_format($value, $currency->decimals(), '.', '')
-            : $value;
+        if (! preg_match('/^-?\d+$/', (string) $value)) {
+            throw new InvalidArgumentException("Invalid minor-unit database value for [{$key}].");
+        }
 
-        return Money::of($rawAmount, $currency);
+        return Money::fromMinorUnits((int) $value, $currency);
     }
 
     /**
      * @param  array<string, mixed>  $attributes
-     * @return array<string, string|null>
+     * @return array<string, int|string|null>
      */
     public function set(Model $model, string $key, mixed $value, array $attributes): array
     {
@@ -61,12 +63,14 @@ class MoneyCast implements CastsAttributes
 
         if ($value instanceof Money) {
             return [
-                $key => $value->amount(),
-                $this->currencyAttribute => $value->currency->value,
+                $key => $value->minorUnits(),
+                ...($this->currencyAttribute === 'none' ? [] : [$this->currencyAttribute => $value->currency->value]),
             ];
         }
 
-        $currencyCode = $attributes[$this->currencyAttribute] ?? Currency::Eur->value;
+        $currencyCode = $this->currencyAttribute === 'none'
+            ? Currency::Eur->value
+            : ($attributes[$this->currencyAttribute] ?? Currency::Eur->value);
 
         if (! is_string($currencyCode)) {
             $currencyCode = Currency::Eur->value;
@@ -75,8 +79,8 @@ class MoneyCast implements CastsAttributes
         $money = Money::fromCurrencyCode($value, $currencyCode);
 
         return [
-            $key => $money->amount(),
-            $this->currencyAttribute => $money->currency->value,
+            $key => $money->minorUnits(),
+            ...($this->currencyAttribute === 'none' ? [] : [$this->currencyAttribute => $money->currency->value]),
         ];
     }
 }

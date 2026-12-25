@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\UnitCostCast;
 use Database\Factories\StockCostAllocationFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -24,7 +25,7 @@ class StockCostAllocation extends Model
     {
         return [
             'quantity' => 'decimal:3',
-            'unit_cost' => 'decimal:6',
+            'unit_cost' => UnitCostCast::class,
         ];
     }
 

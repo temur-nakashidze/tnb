@@ -2,6 +2,7 @@
 
 namespace App\Queries\Reports;
 
+use App\DTOs\Money;
 use App\Models\Expense;
 use App\Models\Product;
 use App\Models\Purchase;
@@ -68,12 +69,17 @@ class PurchasingReportQuery
                 $rows[$name] = [
                     'product' => $name,
                     'quantity' => '0.000',
-                    'cost' => '0.00',
+                    'cost' => Money::zero(),
                 ];
             }
             $rows[$name]['quantity'] = bcadd($rows[$name]['quantity'], bcadd((string) $row->quantity, '0', 3), 3);
-            $rows[$name]['cost'] = bcadd($rows[$name]['cost'], bcadd((string) $row->line_cost, '0', 2), 2);
+            $rows[$name]['cost'] = $rows[$name]['cost']->add($row->line_cost);
         }
+
+        foreach ($rows as &$row) {
+            $row['cost'] = $row['cost']->amount();
+        }
+        unset($row);
 
         return array_values($rows);
     }
@@ -96,12 +102,12 @@ class PurchasingReportQuery
         $rows = [];
 
         foreach ($query->get() as $purchase) {
-            $paymentsTotal = '0.00';
+            $paymentsTotal = Money::zero();
             foreach ($purchase->payments as $payment) {
-                $paymentsTotal = bcadd($paymentsTotal, bcadd((string) $payment->amount, '0', 2), 2);
+                $paymentsTotal = $paymentsTotal->add($payment->amount);
             }
-            $balance = bcsub(bcadd((string) $purchase->total_cost, '0', 2), $paymentsTotal, 2);
-            if (bccomp($balance, '0', 2) <= 0) {
+            $balance = $purchase->total_cost->subtract($paymentsTotal);
+            if (! $balance->isPositive()) {
                 continue;
             }
 
@@ -111,9 +117,9 @@ class PurchasingReportQuery
             $rows[] = [
                 'supplier' => $purchase->supplier->name,
                 'invoice_ref' => $purchase->invoice_ref,
-                'total_cost' => bcadd((string) $purchase->total_cost, '0', 2),
-                'paid' => bcadd($paymentsTotal, '0', 2),
-                'balance' => bcadd($balance, '0', 2),
+                'total_cost' => $purchase->total_cost->amount(),
+                'paid' => $paymentsTotal->amount(),
+                'balance' => $balance->amount(),
                 'due_on' => $dueOn,
                 'status' => $status,
             ];
@@ -206,9 +212,9 @@ class PurchasingReportQuery
 
         $rows = [];
         foreach ($query->get() as $row) {
-            $materialCost = bcadd((string) $row->material_cost, '0', 2);
-            $serviceCharge = bcadd((string) ($row->service_charge ?? '0'), '0', 2);
-            $margin = bcsub($serviceCharge, $materialCost, 2);
+            $materialCost = Money::fromMinorUnits((int) $row->material_cost);
+            $serviceCharge = Money::fromMinorUnits((int) ($row->service_charge ?? 0));
+            $margin = $serviceCharge->subtract($materialCost);
             $costIncomplete = (bool) $row->cost_incomplete;
 
             $rows[] = [
@@ -216,9 +222,9 @@ class PurchasingReportQuery
                 'product' => $row->product_name,
                 'consumed_quantity' => rtrim(rtrim(bcadd((string) $row->consumed_quantity, '0', 3), '0'), '.') ?: '0.000',
                 'consumed_unit' => $row->consumed_unit,
-                'material_cost' => bcadd($materialCost, '0', 2),
-                'service_charge' => bcadd($serviceCharge, '0', 2),
-                'margin' => bcadd($margin, '0', 2),
+                'material_cost' => $materialCost->amount(),
+                'service_charge' => $serviceCharge->amount(),
+                'margin' => $margin->amount(),
                 'cost_incomplete' => $costIncomplete,
                 'date' => $row->appointment_date ? Carbon::parse($row->appointment_date)->format('d M Y H:i') : '',
             ];
@@ -253,11 +259,16 @@ class PurchasingReportQuery
             if (! isset($byCategory[$category])) {
                 $byCategory[$category] = [
                     'category' => $category,
-                    'amount' => '0.00',
+                    'amount' => Money::zero(),
                 ];
             }
-            $byCategory[$category]['amount'] = bcadd($byCategory[$category]['amount'], bcadd((string) $row->amount, '0', 2), 2);
+            $byCategory[$category]['amount'] = $byCategory[$category]['amount']->add($row->amount);
         }
+
+        foreach ($byCategory as &$row) {
+            $row['amount'] = $row['amount']->amount();
+        }
+        unset($row);
 
         return array_values($byCategory);
     }

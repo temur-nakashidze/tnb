@@ -2,6 +2,7 @@
 
 namespace App\Queries\Purchases;
 
+use App\DTOs\Money;
 use App\Models\Product;
 use App\Models\Purchase;
 use App\Models\Supplier;
@@ -34,13 +35,13 @@ class PurchaseIndexQuery
 
     public function totalPurchaseCost(): string
     {
-        $total = '0.00';
+        $total = Money::zero();
 
         foreach (Purchase::query()->get(['total_cost']) as $purchase) {
-            $total = bcadd($total, (string) $purchase->total_cost, 2);
+            $total = $total->add($purchase->total_cost);
         }
 
-        return rtrim(rtrim($total, '0'), '.') ?: '0';
+        return $total->amount();
     }
 
     /** @return Collection<int, Supplier> */

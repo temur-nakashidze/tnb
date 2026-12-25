@@ -9,19 +9,13 @@ use Stringable;
 
 final readonly class Money implements Stringable
 {
-    private const INTERMEDIATE_SCALE = 8;
+    private int $minorUnits;
 
-    /** @var numeric-string */
-    private string $amount;
-
-    /**
-     * @param  numeric-string  $amount
-     */
     private function __construct(
-        string $amount,
+        int $minorUnits,
         public Currency $currency,
     ) {
-        $this->amount = self::roundHalfAwayFromZero($amount, $this->currency->decimals());
+        $this->minorUnits = $minorUnits;
     }
 
     public static function of(string|int|self $amount, Currency $currency = Currency::Eur): self
@@ -34,7 +28,12 @@ final readonly class Money implements Stringable
             return $amount;
         }
 
-        return new self(self::normalizeDecimal($amount, 'monetary amount'), $currency);
+        return new self(self::toMinorUnits(self::normalizeDecimal($amount, 'monetary amount'), $currency->decimals()), $currency);
+    }
+
+    public static function fromMinorUnits(int $minorUnits, Currency $currency = Currency::Eur): self
+    {
+        return new self($minorUnits, $currency);
     }
 
     public static function fromCurrencyCode(string|int $amount, string $currencyCode): self
@@ -50,41 +49,52 @@ final readonly class Money implements Stringable
 
     public static function zero(Currency $currency = Currency::Eur): self
     {
-        return new self('0', $currency);
+        return new self(0, $currency);
     }
 
-    /**
-     * @return numeric-string
-     */
     public function amount(): string
     {
-        return $this->amount;
+        $sign = $this->minorUnits < 0 ? '-' : '';
+        $unsigned = (string) abs($this->minorUnits);
+        $digits = str_pad($unsigned, $this->currency->decimals() + 1, '0', STR_PAD_LEFT);
+        $whole = substr($digits, 0, -$this->currency->decimals());
+        $fraction = substr($digits, -$this->currency->decimals());
+
+        return $this->currency->decimals() > 0 ? "{$sign}{$whole}.{$fraction}" : "{$sign}{$digits}";
     }
 
     public function add(self $other): self
     {
         $this->assertSameCurrency($other);
 
-        $sum = bcadd($this->amount, $other->amount, self::INTERMEDIATE_SCALE);
-
-        return new self($sum, $this->currency);
+        return new self($this->minorUnits + $other->minorUnits, $this->currency);
     }
 
     public function subtract(self $other): self
     {
         $this->assertSameCurrency($other);
 
-        $difference = bcsub($this->amount, $other->amount, self::INTERMEDIATE_SCALE);
-
-        return new self($difference, $this->currency);
+        return new self($this->minorUnits - $other->minorUnits, $this->currency);
     }
 
     public function multiply(string|int $factor): self
     {
         $normalized = self::normalizeDecimal($factor, 'multiplier');
-        $product = bcmul($this->amount, $normalized, self::INTERMEDIATE_SCALE);
+        $negative = str_starts_with($normalized, '-');
+        $unsigned = ltrim($normalized, '-');
+        [$whole, $fraction] = array_pad(explode('.', $unsigned, 2), 2, '');
+        $scale = strlen($fraction);
+        $factorNumerator = (int) ($whole.$fraction);
+        $numerator = $this->minorUnits * ($negative ? -$factorNumerator : $factorNumerator);
+        $denominator = 10 ** $scale;
+        $quotient = intdiv($numerator, $denominator);
+        $remainder = abs($numerator % $denominator);
 
-        return new self($product, $this->currency);
+        if ($remainder * 2 >= $denominator) {
+            $quotient += $numerator < 0 ? -1 : 1;
+        }
+
+        return new self($quotient, $this->currency);
     }
 
     public function negate(): self
@@ -93,11 +103,7 @@ final readonly class Money implements Stringable
             return $this;
         }
 
-        $negated = str_starts_with($this->amount, '-')
-            ? substr($this->amount, 1)
-            : '-'.$this->amount;
-
-        return new self(self::normalizeDecimal($negated, 'monetary amount'), $this->currency);
+        return new self(-$this->minorUnits, $this->currency);
     }
 
     public function abs(): self
@@ -109,7 +115,7 @@ final readonly class Money implements Stringable
     {
         $this->assertSameCurrency($other);
 
-        return bccomp($this->amount, $other->amount, $this->currency->decimals());
+        return $this->minorUnits <=> $other->minorUnits;
     }
 
     public function equals(self $other): bool
@@ -120,27 +126,26 @@ final readonly class Money implements Stringable
 
     public function isZero(): bool
     {
-        return bccomp($this->amount, '0', $this->currency->decimals()) === 0;
+        return $this->minorUnits === 0;
     }
 
     public function isPositive(): bool
     {
-        return bccomp($this->amount, '0', $this->currency->decimals()) === 1;
+        return $this->minorUnits > 0;
     }
 
     public function isNegative(): bool
     {
-        return bccomp($this->amount, '0', $this->currency->decimals()) === -1;
+        return $this->minorUnits < 0;
     }
 
     public function format(?Locale $locale = null): string
     {
         $resolvedLocale = $locale ?? Locale::tryFrom(app()->getLocale()) ?? Locale::English;
         $isNegative = $this->isNegative();
-        $unsigned = ltrim($this->amount, '-');
+        $unsigned = ltrim($this->amount(), '-');
 
         [$integerPart, $fractionPart] = array_pad(explode('.', $unsigned, 2), 2, '');
-        $fractionPart = str_pad($fractionPart, $this->currency->decimals(), '0');
 
         $decimalSeparator = $resolvedLocale === Locale::Georgian ? ',' : '.';
         $thousandsSeparator = $resolvedLocale === Locale::Georgian ? ' ' : ',';
@@ -164,14 +169,20 @@ final readonly class Money implements Stringable
     public function toArray(): array
     {
         return [
-            'amount' => $this->amount,
+            'amount' => $this->amount(),
+            'minor_units' => $this->minorUnits,
             'currency' => $this->currency->value,
         ];
     }
 
     public function __toString(): string
     {
-        return "{$this->amount} {$this->currency->value}";
+        return $this->amount();
+    }
+
+    public function minorUnits(): int
+    {
+        return $this->minorUnits;
     }
 
     private function assertSameCurrency(self $other): void
@@ -201,38 +212,20 @@ final readonly class Money implements Stringable
         return $normalized;
     }
 
-    /**
-     * @param  numeric-string  $value
-     * @return numeric-string
-     */
-    private static function roundHalfAwayFromZero(string $value, int $scale): string
+    private static function toMinorUnits(string $value, int $scale): int
     {
         $isNegative = str_starts_with($value, '-');
         $unsigned = ltrim($value, '-');
 
         [$integerPart, $fractionPart] = array_pad(explode('.', $unsigned, 2), 2, '');
+        $fractionPart = str_pad($fractionPart, $scale + 1, '0');
+        $minorUnits = (int) ($integerPart.str_pad(substr($fractionPart, 0, $scale), $scale, '0'));
 
-        $normalized = self::normalizeDecimal(
-            $fractionPart === '' ? $integerPart : "{$integerPart}.{$fractionPart}",
-            'monetary amount',
-        );
-        $truncated = bcadd($normalized, '0', $scale);
-
-        $roundingDigit = $fractionPart[$scale] ?? '0';
-
-        if ((int) $roundingDigit >= 5) {
-            $increment = self::normalizeDecimal(
-                $scale > 0 ? '0.'.str_repeat('0', $scale - 1).'1' : '1',
-                'rounding increment',
-            );
-            $truncated = bcadd($truncated, $increment, $scale);
+        if ((int) ($fractionPart[$scale] ?? '0') >= 5) {
+            $minorUnits++;
         }
 
-        if ($isNegative && bccomp($truncated, '0', $scale) !== 0) {
-            return self::normalizeDecimal('-'.$truncated, 'monetary amount');
-        }
-
-        return $truncated;
+        return $isNegative ? -$minorUnits : $minorUnits;
     }
 
     private static function groupDigits(string $digits, string $separator): string

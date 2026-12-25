@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\MoneyCast;
 use Database\Factories\PurchaseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -22,7 +23,7 @@ class Purchase extends Model
         return [
             'purchased_on' => 'date',
             'due_on' => 'date',
-            'total_cost' => 'decimal:2',
+            'total_cost' => MoneyCast::class,
         ];
     }
 

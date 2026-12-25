@@ -2,6 +2,7 @@
 
 namespace App\Actions\Payments;
 
+use App\DTOs\Money;
 use App\Models\ClientCreditMovement;
 use App\Models\ClientPayment;
 use App\Models\ClientPaymentAllocation;
@@ -39,16 +40,16 @@ class RecordClientPayment
             'credit_amount' => ['nullable', 'numeric', 'decimal:0,2', 'min:0'],
         ])->validate();
 
-        $paymentAmount = bcadd((string) $validated['amount'], '0', 2);
-        $creditAmount = bcadd((string) ($validated['credit_amount'] ?? '0'), '0', 2);
+        $paymentAmount = Money::of((string) $validated['amount']);
+        $creditAmount = Money::of((string) ($validated['credit_amount'] ?? '0'));
 
-        $allocationsTotal = '0';
+        $allocationsTotal = Money::zero();
         foreach ($validated['allocations'] ?? [] as $allocation) {
-            $allocationsTotal = bcadd($allocationsTotal, (string) $allocation['amount'], 2);
+            $allocationsTotal = $allocationsTotal->add(Money::of((string) $allocation['amount']));
         }
 
-        $explained = bcadd($allocationsTotal, $creditAmount, 2);
-        if (bccomp($explained, $paymentAmount, 2) !== 0) {
+        $explained = $allocationsTotal->add($creditAmount);
+        if ($explained->compareTo($paymentAmount) !== 0) {
             throw ValidationException::withMessages([
                 'amount' => __('payments.allocations_must_equal_payment'),
             ]);
@@ -70,11 +71,11 @@ class RecordClientPayment
                     'client_payment_id' => $payment->id,
                     'appointment_id' => $allocation['appointment_id'],
                     'kind' => $allocation['kind'],
-                    'amount' => bcadd((string) $allocation['amount'], '0', 2),
+                    'amount' => Money::of((string) $allocation['amount']),
                 ]);
             }
 
-            if (bccomp($creditAmount, '0.00', 2) > 0) {
+            if ($creditAmount->isPositive()) {
                 ClientCreditMovement::create([
                     'client_id' => $validated['client_id'],
                     'type' => 'deposit',

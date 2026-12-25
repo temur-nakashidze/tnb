@@ -35,7 +35,7 @@ new class extends Component
             'id' => $s->id,
             'name' => $s->name,
             'category' => $s->category?->name,
-            'default_price' => $s->default_price,
+            'default_price' => $s->default_price->amount(),
             'default_duration_min' => $s->default_duration_min,
         ])->all();
 

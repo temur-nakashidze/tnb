@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\MoneyCast;
 use Database\Factories\ServiceFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -27,7 +28,7 @@ class Service extends Model
     protected function casts(): array
     {
         return [
-            'default_price' => 'decimal:2',
+            'default_price' => MoneyCast::class,
             'default_duration_min' => 'integer',
             'is_active' => 'boolean',
             'deleted_at' => 'datetime',

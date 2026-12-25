@@ -2,6 +2,7 @@
 
 namespace App\Queries\Expenses;
 
+use App\DTOs\Money;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Models\Supplier;
@@ -38,12 +39,12 @@ class ExpenseQuery
 
     public function total(): string
     {
-        $total = '0.00';
+        $total = Money::zero();
 
         foreach (Expense::query()->cursor(['amount']) as $expense) {
-            $total = bcadd($total, (string) $expense->amount, 2);
+            $total = $total->add($expense->amount);
         }
 
-        return rtrim(rtrim($total, '0'), '.') ?: '0';
+        return $total->amount();
     }
 }

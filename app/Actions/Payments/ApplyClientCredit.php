@@ -2,6 +2,7 @@
 
 namespace App\Actions\Payments;
 
+use App\DTOs\Money;
 use App\Models\Appointment;
 use App\Models\ClientCreditMovement;
 use Illuminate\Support\Facades\DB;
@@ -35,25 +36,22 @@ class ApplyClientCredit
             ]);
         }
 
-        $balance = ClientCreditMovement::query()
+        $balance = Money::fromMinorUnits((int) ClientCreditMovement::query()
             ->where('client_id', $validated['client_id'])
-            ->sum('amount');
-        $balance = bcadd((string) $balance, '0', 2);
+            ->sum('amount'));
 
-        $amount = bcadd((string) $validated['amount'], '0', 2);
-        if (bccomp($amount, $balance, 2) > 0) {
+        $amount = Money::of((string) $validated['amount']);
+        if ($amount->compareTo($balance) > 0) {
             throw ValidationException::withMessages([
                 'amount' => __('credits.insufficient_credit_balance', ['balance' => $balance]),
             ]);
         }
 
         return DB::transaction(function () use ($validated, $appointment, $amount): ClientCreditMovement {
-            $appliedAmount = '-'.bcadd((string) $amount, '0', 2);
-
             return ClientCreditMovement::create([
                 'client_id' => $validated['client_id'],
                 'type' => 'applied',
-                'amount' => $appliedAmount,
+                'amount' => $amount->negate(),
                 'appointment_id' => $appointment->id,
                 'client_payment_id' => null,
                 'refund_id' => null,
@@ -70,6 +68,6 @@ class ApplyClientCredit
             ->where('client_id', $clientId)
             ->sum('amount');
 
-        return bcadd((string) $balance, '0', 2);
+        return Money::fromMinorUnits((int) $balance)->amount();
     }
 }

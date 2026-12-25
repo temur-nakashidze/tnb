@@ -2,6 +2,7 @@
 
 namespace App\Queries\Reports;
 
+use App\DTOs\Money;
 use App\Models\Appointment;
 use App\Models\Client;
 use App\Models\ClientPaymentAllocation;
@@ -14,61 +15,60 @@ class DebtsQuery
         $appointment->loadMissing(['allocations.refunds', 'creditMovements']);
         $allocations = $appointment->allocations->where('kind', 'charge');
 
-        $chargeAllocations = '0.00';
-        $refunded = '0.00';
+        $chargeAllocations = Money::zero();
+        $refunded = Money::zero();
         foreach ($allocations as $allocation) {
-            $chargeAllocations = bcadd($chargeAllocations, (string) $allocation->amount, 2);
+            $chargeAllocations = $chargeAllocations->add($allocation->amount);
 
             foreach ($allocation->refunds as $refund) {
-                $refunded = bcadd($refunded, (string) $refund->amount, 2);
+                $refunded = $refunded->add($refund->amount);
             }
         }
 
         $creditMovements = $appointment->creditMovements->where('type', 'applied');
-        $creditApplied = '0.00';
+        $creditApplied = Money::zero();
         foreach ($creditMovements as $movement) {
-            $creditApplied = bcadd($creditApplied, (string) $movement->amount, 2);
+            $creditApplied = $creditApplied->add($movement->amount->abs());
         }
-        $creditApplied = ltrim($creditApplied, '-');
 
-        $settled = bcadd(bcsub($chargeAllocations, $refunded, 2), $creditApplied, 2);
-        $debt = bcsub((string) $appointment->final_charge, $settled, 2);
-        if (bccomp($debt, '0', 2) < 0) {
-            $debt = '0.00';
+        $settled = $chargeAllocations->subtract($refunded)->add($creditApplied);
+        $debt = $appointment->final_charge->subtract($settled);
+        if ($debt->isNegative()) {
+            $debt = Money::zero();
         }
 
         return [
-            'charge' => $appointment->final_charge,
-            'paid' => $chargeAllocations,
-            'refunded' => $refunded,
-            'credit_applied' => bcadd($creditApplied, '0', 2),
-            'debt' => $debt,
+            'charge' => $appointment->final_charge->amount(),
+            'paid' => $chargeAllocations->amount(),
+            'refunded' => $refunded->amount(),
+            'credit_applied' => $creditApplied->amount(),
+            'debt' => $debt->amount(),
         ];
     }
 
     public function clientDebt(int $clientId): string
     {
-        $debt = '0.00';
+        $debt = Money::zero();
         foreach (Appointment::query()
             ->where('client_id', $clientId)
             ->with(['allocations.refunds', 'creditMovements'])
             ->get() as $appointment) {
-            $debt = bcadd($debt, $this->appointmentDebt($appointment)['debt'], 2);
+            $debt = $debt->add(Money::of($this->appointmentDebt($appointment)['debt']));
         }
 
-        return $debt;
+        return $debt->amount();
     }
 
     /** @param  Collection<int, Appointment>  $appointments */
     public function totalAppointmentDebt(Collection $appointments): string
     {
-        $debt = '0.00';
+        $debt = Money::zero();
 
         foreach ($appointments as $appointment) {
-            $debt = bcadd($debt, $this->appointmentDebt($appointment)['debt'], 2);
+            $debt = $debt->add(Money::of($this->appointmentDebt($appointment)['debt']));
         }
 
-        return $debt;
+        return $debt->amount();
     }
 
     /** @return array<int, array{id: int, name: string, phone: ?string, balance: string, tips: string}> */
@@ -82,7 +82,7 @@ class DebtsQuery
 
         $clients = $query->get();
         $clientIds = $clients->modelKeys();
-        $tipsByClient = array_fill_keys($clientIds, '0.00');
+        $tipsByClient = array_fill_keys($clientIds, Money::zero());
 
         if ($clientIds !== []) {
             $tipAllocations = ClientPaymentAllocation::query()
@@ -93,23 +93,23 @@ class DebtsQuery
 
             foreach ($tipAllocations as $allocation) {
                 $clientId = $allocation->payment->client_id;
-                $tipsByClient[$clientId] = bcadd($tipsByClient[$clientId], (string) $allocation->amount, 2);
+                $tipsByClient[$clientId] = $tipsByClient[$clientId]->add($allocation->amount);
             }
         }
 
         return $clients->map(function (Client $client) use ($tipsByClient): array {
-            $balance = '0.00';
+            $balance = Money::zero();
 
             foreach ($client->creditMovements as $movement) {
-                $balance = bcadd($balance, (string) $movement->amount, 2);
+                $balance = $balance->add($movement->amount);
             }
 
             return [
                 'id' => $client->id,
                 'name' => $client->name,
                 'phone' => $client->phone,
-                'balance' => $balance,
-                'tips' => $tipsByClient[$client->id] ?? '0.00',
+                'balance' => $balance->amount(),
+                'tips' => ($tipsByClient[$client->id] ?? Money::zero())->amount(),
             ];
         })->all();
     }
@@ -142,7 +142,7 @@ class DebtsQuery
         foreach ($query->get() as $client) {
             foreach ($client->appointments as $appointment) {
                 $details = $this->appointmentDebt($appointment);
-                if (bccomp($details['debt'], '0', 2) <= 0) {
+                if (! Money::of($details['debt'])->isPositive()) {
                     continue;
                 }
 
@@ -160,7 +160,7 @@ class DebtsQuery
                     'owed' => $details['debt'],
                     'age_days' => $ageDays,
                     'overdue' => $overdue,
-                    'credit' => bcadd((string) $client->creditMovements()->sum('amount'), '0', 2),
+                    'credit' => Money::fromMinorUnits((int) $client->creditMovements()->sum('amount'))->amount(),
                 ]);
             }
         }

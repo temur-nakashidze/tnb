@@ -2,6 +2,7 @@
 
 namespace App\Queries\Purchases;
 
+use App\DTOs\Money;
 use App\Models\Purchase;
 use App\Models\Supplier;
 
@@ -9,20 +10,20 @@ class SupplierPayableQuery
 {
     public function purchasePayable(Purchase $purchase): string
     {
-        $paid = '0';
+        $paid = Money::zero();
 
         foreach ($purchase->payments as $payment) {
-            $paid = bcadd($paid, (string) $payment->amount, 2);
+            $paid = $paid->add($payment->amount);
         }
 
-        return bcsub((string) $purchase->total_cost, $paid, 2);
+        return $purchase->total_cost->subtract($paid)->amount();
     }
 
     public function purchaseStatus(Purchase $purchase): string
     {
         $payable = $this->purchasePayable($purchase);
 
-        if (bccomp($payable, '0', 2) === 0) {
+        if (Money::of($payable)->isZero()) {
             return 'paid';
         }
 
@@ -33,20 +34,20 @@ class SupplierPayableQuery
             return 'overdue';
         }
 
-        return bccomp($payable, (string) $purchase->total_cost, 2) === 0
+        return Money::of($payable)->equals($purchase->total_cost)
             ? 'unpaid'
             : 'partial';
     }
 
     public function supplierPayable(Supplier $supplier): string
     {
-        $total = '0';
+        $total = Money::zero();
 
         foreach ($supplier->purchases as $purchase) {
             $purchase->loadMissing('payments');
-            $total = bcadd($total, $this->purchasePayable($purchase), 2);
+            $total = $total->add(Money::of($this->purchasePayable($purchase)));
         }
 
-        return $total;
+        return $total->amount();
     }
 }

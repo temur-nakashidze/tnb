@@ -60,9 +60,9 @@ test('consumption allocates FIFO costs in stable received order', function () {
         ->and($result['cost_total'])->toBe('40')
         ->and($result['allocations']->count())->toBe(2)
         ->and($result['allocations'][0]->quantity)->toBe('2.000')
-        ->and($result['allocations'][0]->unit_cost)->toBe('10.000000')
+        ->and($result['allocations'][0]->unit_cost->amount())->toBe('10.000000')
         ->and($result['allocations'][1]->quantity)->toBe('1.000')
-        ->and($result['allocations'][1]->unit_cost)->toBe('20.000000');
+        ->and($result['allocations'][1]->unit_cost->amount())->toBe('20.000000');
 });
 
 test('partial allocation is marked incomplete and negative stock is allowed', function () {

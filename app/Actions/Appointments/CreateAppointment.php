@@ -2,6 +2,7 @@
 
 namespace App\Actions\Appointments;
 
+use App\DTOs\Money;
 use App\Models\Appointment;
 use App\Models\AppointmentService;
 use App\Models\AppointmentServiceMaterial;
@@ -31,19 +32,16 @@ class CreateAppointment
         usort($services, fn (array $a, array $b) => (int) ($a['position'] ?? 0) <=> (int) ($b['position'] ?? 0)
         );
 
-        $listTotal = '0';
+        $listTotal = Money::zero();
         foreach ($services as $service) {
             $svc = Service::findOrFail($service['service_id']);
-            $listTotal = bcadd($listTotal, (string) $svc->default_price, 2);
+            $listTotal = $listTotal->add($svc->default_price);
         }
-        $listTotal = rtrim(rtrim($listTotal, '0'), '.') ?: '0';
-        $listTotal = bcadd($listTotal, '0', 2);
 
-        $finalCharge = (string) ($validated['final_charge'] ?? $listTotal);
-        $finalCharge = rtrim(rtrim($finalCharge, '0'), '.');
-        $finalCharge = $finalCharge === '' ? '0' : $finalCharge;
-        $finalCharge = bcadd($finalCharge, '0', 2);
-        if (bccomp($finalCharge, $listTotal, 2) > 0) {
+        $finalCharge = isset($validated['final_charge'])
+            ? Money::of((string) $validated['final_charge'])
+            : $listTotal;
+        if ($finalCharge->compareTo($listTotal) > 0) {
             throw ValidationException::withMessages([
                 'final_charge' => __('appointments.final_charge_exceeds_list_total'),
             ]);
@@ -62,10 +60,9 @@ class CreateAppointment
 
             foreach ($services as $index => $service) {
                 $svc = Service::findOrFail($service['service_id']);
-                $agreedPrice = $service['agreed_price'] ?? null;
-                $agreedPrice = $agreedPrice === null ? $svc->default_price : (string) $agreedPrice;
-                $agreedPrice = rtrim(rtrim($agreedPrice, '0'), '.') ?: '0';
-                $agreedPrice = bcadd($agreedPrice, '0', 2);
+                $agreedPrice = isset($service['agreed_price'])
+                    ? Money::of((string) $service['agreed_price'])
+                    : $svc->default_price;
 
                 $appointmentService = AppointmentService::create([
                     'appointment_id' => $appointment->id,

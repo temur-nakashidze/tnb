@@ -2,6 +2,7 @@
 
 namespace App\Queries\Reports;
 
+use App\DTOs\Money;
 use App\Models\Appointment;
 use App\Models\AppointmentService;
 use App\Models\Client;
@@ -42,27 +43,26 @@ class ReportsQuery
 
         $allocations = $query->get(['client_payment_allocations.*']);
 
-        $serviceCharges = '0.00';
-        $tips = '0.00';
+        $serviceCharges = Money::zero();
+        $tips = Money::zero();
         foreach ($allocations as $allocation) {
-            $amount = bcadd((string) $allocation->amount, '0', 2);
             if ($allocation->kind === 'charge') {
-                $serviceCharges = bcadd($serviceCharges, $amount, 2);
+                $serviceCharges = $serviceCharges->add($allocation->amount);
             } elseif ($allocation->kind === 'tip') {
-                $tips = bcadd($tips, $amount, 2);
+                $tips = $tips->add($allocation->amount);
             }
         }
 
-        $revenueCombined = bcadd($serviceCharges, $tips, 2);
+        $revenueCombined = $serviceCharges->add($tips);
         $expenses = $this->expensesForPeriod($start, $end);
-        $netIncome = bcsub(bcadd($serviceCharges, $tips, 2), $expenses, 2);
+        $netIncome = $revenueCombined->subtract($expenses);
 
         return [
-            'service_charges' => bcadd($serviceCharges, '0', 2),
-            'tips' => bcadd($tips, '0', 2),
-            'revenue_combined' => bcadd($revenueCombined, '0', 2),
-            'expenses' => bcadd($expenses, '0', 2),
-            'net_income' => bcadd($netIncome, '0', 2),
+            'service_charges' => $serviceCharges->amount(),
+            'tips' => $tips->amount(),
+            'revenue_combined' => $revenueCombined->amount(),
+            'expenses' => $expenses->amount(),
+            'net_income' => $netIncome->amount(),
             'period_label' => $this->periodLabel($start, $end),
         ];
     }
@@ -94,13 +94,18 @@ class ReportsQuery
             if (! isset($byService[$name])) {
                 $byService[$name] = [
                     'name' => $name,
-                    'amount' => '0.00',
+                    'amount' => Money::zero(),
                 ];
             }
-            $byService[$name]['amount'] = bcadd($byService[$name]['amount'], bcadd((string) $row->amount, '0', 2), 2);
+            $byService[$name]['amount'] = $byService[$name]['amount']->add($row->amount);
         }
 
-        uasort($byService, fn (array $a, array $b) => bccomp($b['amount'], $a['amount'], 2));
+        uasort($byService, fn (array $a, array $b) => $b['amount']->compareTo($a['amount']));
+
+        foreach ($byService as &$row) {
+            $row['amount'] = $row['amount']->amount();
+        }
+        unset($row);
 
         return array_values($byService);
     }
@@ -129,16 +134,16 @@ class ReportsQuery
         foreach ($query->get() as $row) {
             $name = $row->name ?? 'Uncategorized';
             if (! isset($byCategory[$name])) {
-                $byCategory[$name] = '0.00';
+                $byCategory[$name] = Money::zero();
             }
-            $byCategory[$name] = bcadd($byCategory[$name], bcadd((string) $row->amount, '0', 2), 2);
+            $byCategory[$name] = $byCategory[$name]->add($row->amount);
         }
 
-        uasort($byCategory, fn (string $a, string $b) => bccomp($b, $a, 2));
+        uasort($byCategory, fn (Money $a, Money $b) => $b->compareTo($a));
 
-        return array_map(fn (string $amount, string $name): array => [
+        return array_map(fn (Money $amount, string $name): array => [
             'category' => $name,
-            'amount' => $amount,
+            'amount' => $amount->amount(),
         ], $byCategory, array_keys($byCategory));
     }
 
@@ -181,7 +186,7 @@ class ReportsQuery
 
         $query = Client::query()->with(['appointments.allocations.refunds', 'appointments.creditMovements']);
         foreach ($query->get() as $client) {
-            $debt = '0.00';
+            $debt = Money::zero();
             foreach ($client->appointments as $appointment) {
                 $appointmentDebt = $debtQuery->appointmentDebt($appointment);
                 if ($dateFrom || $dateTo) {
@@ -193,22 +198,23 @@ class ReportsQuery
                         continue;
                     }
                 }
-                if (bccomp($appointmentDebt['debt'], '0', 2) > 0) {
-                    $debt = bcadd($debt, $appointmentDebt['debt'], 2);
+                $appointmentMoneyDebt = Money::of($appointmentDebt['debt']);
+                if ($appointmentMoneyDebt->isPositive()) {
+                    $debt = $debt->add($appointmentMoneyDebt);
                 }
             }
 
-            if (bccomp($debt, '0', 2) > 0) {
+            if ($debt->isPositive()) {
                 $rows[] = [
                     'client_id' => $client->id,
                     'name' => $client->name,
                     'phone' => $client->phone,
-                    'debt' => bcadd($debt, '0', 2),
+                    'debt' => $debt->amount(),
                 ];
             }
         }
 
-        uasort($rows, fn (array $a, array $b) => bccomp($b['debt'], $a['debt'], 2));
+        uasort($rows, fn (array $a, array $b) => Money::of($b['debt'])->compareTo(Money::of($a['debt'])));
 
         return array_values($rows);
     }
@@ -217,17 +223,20 @@ class ReportsQuery
     {
         $rows = [];
         foreach (Client::query()->with('creditMovements')->get() as $client) {
-            $balance = $client->creditMovements->reduce(fn (string $carry, $m): string => bcadd($carry, bcadd((string) $m->amount, '0', 2), 2), '0.00');
-            if (bccomp($balance, '0', 2) > 0) {
+            $balance = $client->creditMovements->reduce(
+                fn (Money $carry, $movement): Money => $carry->add($movement->amount),
+                Money::zero(),
+            );
+            if ($balance->isPositive()) {
                 $rows[] = [
                     'client_id' => $client->id,
                     'name' => $client->name,
-                    'balance' => bcadd($balance, '0', 2),
+                    'balance' => $balance->amount(),
                 ];
             }
         }
 
-        uasort($rows, fn (array $a, array $b) => bccomp($b['balance'], $a['balance'], 2));
+        uasort($rows, fn (array $a, array $b) => Money::of($b['balance'])->compareTo(Money::of($a['balance'])));
 
         return array_values($rows);
     }
@@ -248,14 +257,14 @@ class ReportsQuery
             $query->where('appointments.starts_at', '<=', Carbon::parse($dateTo, $timezone)->endOfDay());
         }
 
-        $charge = '0.00';
-        $tip = '0.00';
+        $charge = Money::zero();
+        $tip = Money::zero();
         foreach ($query->get() as $row) {
-            $amount = bcadd((string) $row->amount, '0', 2);
+            $amount = $row->amount;
             if ($row->kind === 'charge') {
-                $charge = bcadd($charge, $amount, 2);
+                $charge = $charge->add($amount);
             } elseif ($row->kind === 'tip') {
-                $tip = bcadd($tip, $amount, 2);
+                $tip = $tip->add($amount);
             }
         }
 
@@ -266,16 +275,16 @@ class ReportsQuery
         if ($dateTo) {
             $refundQuery->where('refunded_at', '<=', Carbon::parse($dateTo, $timezone)->endOfDay());
         }
-        $refund = $refundQuery->sum('amount');
+        $refund = Money::fromMinorUnits((int) $refundQuery->sum('amount'))->amount();
 
         return [
-            'charge' => bcadd($charge, '0', 2),
-            'tip' => bcadd($tip, '0', 2),
-            'refund' => bcadd((string) $refund, '0', 2),
+            'charge' => $charge->amount(),
+            'tip' => $tip->amount(),
+            'refund' => $refund,
         ];
     }
 
-    private function expensesForPeriod(?Carbon $start, ?Carbon $end): string
+    private function expensesForPeriod(?Carbon $start, ?Carbon $end): Money
     {
         $query = Expense::query();
         if ($start) {
@@ -285,9 +294,9 @@ class ReportsQuery
             $query->whereDate('incurred_on', '<=', $end->format('Y-m-d'));
         }
 
-        $total = '0.00';
+        $total = Money::zero();
         foreach ($query->get() as $expense) {
-            $total = bcadd($total, bcadd((string) $expense->amount, '0', 2), 2);
+            $total = $total->add($expense->amount);
         }
 
         return $total;

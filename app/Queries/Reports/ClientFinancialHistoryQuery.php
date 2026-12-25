@@ -2,6 +2,7 @@
 
 namespace App\Queries\Reports;
 
+use App\DTOs\Money;
 use App\Models\Client;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
@@ -20,9 +21,9 @@ class ClientFinancialHistoryQuery
         // Payment allocations (charge + tip)
         foreach ($client->appointments as $appointment) {
             foreach ($appointment->allocations as $allocation) {
-                $refunded = $allocation->refunds()->sum('amount');
-                $net = bcsub((string) $allocation->amount, bcadd((string) $refunded, '0', 2), 2);
-                if (bccomp($net, '0', 2) <= 0) {
+                $refunded = Money::fromMinorUnits((int) $allocation->refunds()->sum('amount'));
+                $net = $allocation->amount->subtract($refunded);
+                if (! $net->isPositive()) {
                     continue;
                 }
 
@@ -30,7 +31,7 @@ class ClientFinancialHistoryQuery
                     'date' => Carbon::parse($allocation->payment->received_at),
                     'kind' => $allocation->kind,
                     'type' => 'payment',
-                    'amount' => $net,
+                    'amount' => $net->amount(),
                     'currency' => $appointment->currency,
                     'label' => $allocation->payment->note ? $allocation->payment->note : __("payments.{$allocation->kind}"),
                     'reference' => $appointment->starts_at->format('d M Y H:i'),
@@ -48,7 +49,7 @@ class ClientFinancialHistoryQuery
                 'date' => Carbon::parse($movement->occurred_at),
                 'kind' => $movement->type,
                 'type' => 'credit',
-                'amount' => $movement->amount,
+                'amount' => $movement->amount->amount(),
                 'currency' => 'EUR',
                 'label' => $movement->note ?: __("credits.{$movement->type}"),
                 'reference' => $movement->appointment_id
@@ -64,7 +65,7 @@ class ClientFinancialHistoryQuery
                 'date' => Carbon::parse($refund->refunded_at),
                 'kind' => $refund->source,
                 'type' => 'refund',
-                'amount' => '-'.bcadd((string) $refund->amount, '0', 2),
+                'amount' => $refund->amount->negate()->amount(),
                 'currency' => $refund->currency,
                 'label' => $refund->reason ?: __('refunds.refund'),
                 'reference' => null,

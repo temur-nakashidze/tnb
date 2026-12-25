@@ -43,10 +43,10 @@ test('recording a purchase adds stock and retains cost layers', function () {
     ]);
 
     expect(Purchase::count())->toBe(1)
-        ->and($purchase->total_cost)->toBe('125.00')
+        ->and($purchase->total_cost->amount())->toBe('125.00')
         ->and(StockMovement::where('product_id', $product->id)->count())->toBe(1)
-        ->and(StockCostLayer::where('product_id', $product->id)->firstOrFail()->unit_cost)->toBe('25.000000')
-        ->and(SupplierPayment::where('purchase_id', $purchase->id)->sum('amount'))->toBe(25);
+        ->and(StockCostLayer::where('product_id', $product->id)->firstOrFail()->unit_cost->amount())->toBe('25.000000')
+        ->and(SupplierPayment::where('purchase_id', $purchase->id)->sum('amount'))->toBe(2500);
 });
 
 test('a double submit creates one purchase and one stock movement', function () {

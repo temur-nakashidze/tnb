@@ -74,7 +74,7 @@ test('an expense can be recorded with category and supplier', function () {
     ]);
 
     expect($expense->description)->toBe('January electricity')
-        ->and($expense->amount)->toBe('120.00')
+        ->and($expense->amount->amount())->toBe('120.00')
         ->and($expense->currency)->toBe('EUR')
         ->and($expense->expense_category_id)->toBe($category->id)
         ->and($expense->supplier_id)->toBe($supplier->id)
@@ -125,5 +125,5 @@ test('expenses are separate from purchases and not double-counted', function () 
 
     expect(Expense::count())->toBe(1)
         ->and(Purchase::count())->toBe(1)
-        ->and(bcadd((string) Expense::sum('amount'), (string) Purchase::sum('total_cost'), 2))->toBe('280.00');
+        ->and(Expense::sum('amount') + Purchase::sum('total_cost'))->toBe(28000);
 });

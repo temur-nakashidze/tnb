@@ -2,6 +2,8 @@
 
 namespace App\Actions\Purchases;
 
+use App\DTOs\Money;
+use App\DTOs\UnitCost;
 use App\Models\Product;
 use App\Models\Purchase;
 use App\Models\PurchaseItem;
@@ -39,17 +41,13 @@ class RecordPurchase
             'lines.*.quantity.min' => __('purchases.quantity_must_be_positive'),
         ])->validate();
 
-        $total = '0';
+        $total = Money::zero();
         foreach ($validated['lines'] as $line) {
-            $total = bcadd($total, (string) $line['line_cost'], 2);
+            $total = $total->add(Money::of((string) $line['line_cost']));
         }
-        $total = bcadd($total, '0', 2);
 
-        $paidNow = (string) ($validated['paid_now'] ?? '0');
-        $paidNow = rtrim(rtrim($paidNow, '0'), '.');
-        $paidNow = $paidNow === '' ? '0' : $paidNow;
-        $paidNow = bcadd($paidNow, '0', 2);
-        if (bccomp($paidNow, $total, 2) > 0) {
+        $paidNow = Money::of((string) ($validated['paid_now'] ?? '0'));
+        if ($paidNow->compareTo($total) > 0) {
             throw ValidationException::withMessages([
                 'paid_now' => __('purchases.paid_now_exceeds_total'),
             ]);
@@ -72,9 +70,7 @@ class RecordPurchase
                 $quantity = rtrim(rtrim((string) $line['quantity'], '0'), '.');
                 $quantity = $quantity === '' ? '0' : $quantity;
                 $quantity = bcadd($quantity, '0', 3);
-                $lineCost = rtrim(rtrim((string) $line['line_cost'], '0'), '.');
-                $lineCost = $lineCost === '' ? '0' : $lineCost;
-                $lineCost = bcadd($lineCost, '0', 2);
+                $lineCost = Money::of((string) $line['line_cost']);
 
                 $item = PurchaseItem::create([
                     'purchase_id' => $purchase->id,
@@ -100,18 +96,18 @@ class RecordPurchase
                     'request_key' => 'purchase-'.$purchase->request_key.'-'.$item->id,
                 ]);
 
-                $unitCost = bcdiv($lineCost, $quantity, 6);
+                $unitCostMicros = (int) bcdiv((string) ($lineCost->minorUnits() * 10000), $quantity, 0);
                 StockCostLayer::create([
                     'product_id' => $product->id,
                     'stock_movement_id' => $movement->id,
                     'received_quantity' => $quantity,
-                    'unit_cost' => $unitCost,
+                    'unit_cost' => UnitCost::fromMicros($unitCostMicros),
                     'currency' => 'EUR',
                     'received_at' => $validated['purchased_on'].' 00:00:00',
                 ]);
             }
 
-            if (bccomp($paidNow, '0.00', 2) > 0) {
+            if ($paidNow->isPositive()) {
                 SupplierPayment::create([
                     'supplier_id' => $purchase->supplier_id,
                     'purchase_id' => $purchase->id,

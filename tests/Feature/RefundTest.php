@@ -43,13 +43,13 @@ test('a full payment refund creates a refund record and leaves the original paym
     ]);
 
     expect($refund->source)->toBe('payment')
-        ->and($refund->amount)->toBe('150.00')
+        ->and($refund->amount->amount())->toBe('150.00')
         ->and($refund->client_payment_allocation_id)->toBe($allocation->id)
         ->and($refund->reason)->toBe('Client cancelled');
 
     // Original payment untouched
     $allocation->refresh();
-    expect($allocation->amount)->toBe('150.00')
+    expect($allocation->amount->amount())->toBe('150.00')
         ->and(Refund::count())->toBe(1);
 });
 
@@ -216,7 +216,7 @@ test('a credit refund creates a negative credit movement linked to the refund', 
 
     $movement = ClientCreditMovement::query()->where('refund_id', $refund->id)->firstOrFail();
     expect($movement->type)->toBe('refund')
-        ->and($movement->amount)->toBe('-80.00');
+        ->and($movement->amount->amount())->toBe('-80.00');
 
     expect(app(RefundClient::class)->balance($client->id))->toBe('120.00');
 });

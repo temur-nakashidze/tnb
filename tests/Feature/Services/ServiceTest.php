@@ -54,7 +54,7 @@ test('a service can be created and edited', function () {
         ->call('saveService');
 
     expect($service->fresh()->name)->toBe('Updated lip filler')
-        ->and($service->fresh()->default_price)->toBe('190.00')
+        ->and($service->fresh()->default_price->amount())->toBe('190.00')
         ->and($service->fresh()->currency)->toBe('EUR');
 });
 

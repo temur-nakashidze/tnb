@@ -231,6 +231,6 @@ test('final charge can be reduced below the sum of service price snapshots', fun
         ],
     ]);
 
-    expect($appointment->final_charge)->toBe('150.00')
-        ->and($appointment->services()->firstOrFail()->list_price_snapshot)->toBe('170.00');
+    expect($appointment->final_charge->amount())->toBe('150.00')
+        ->and($appointment->services()->firstOrFail()->list_price_snapshot->amount())->toBe('170.00');
 });

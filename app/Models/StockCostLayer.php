@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\UnitCostCast;
 use Database\Factories\StockCostLayerFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -21,7 +22,7 @@ class StockCostLayer extends Model
     {
         return [
             'received_quantity' => 'decimal:3',
-            'unit_cost' => 'decimal:6',
+            'unit_cost' => UnitCostCast::class,
             'received_at' => 'datetime',
         ];
     }

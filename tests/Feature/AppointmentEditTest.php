@@ -36,7 +36,7 @@ test('an appointment can be edited: date, time and final charge', function () {
 
     expect($storedStart->format('Y-m-d H:i'))->toBe('2026-12-26 07:00')
         ->and(LocalTime::toLocal($storedStart)->format('Y-m-d H:i'))->toBe('2026-12-26 11:00')
-        ->and($appointment->fresh()->final_charge)->toBe('180.00')
+        ->and($appointment->fresh()->final_charge->amount())->toBe('180.00')
         ->and($appointment->fresh()->notes)->toBe('Updated notes');
 });
 
@@ -97,7 +97,7 @@ test('a completed service is locked and cannot be edited', function () {
         ]);
         $this->fail('Expected validation exception for completed service');
     } catch (ValidationException $e) {
-        expect($service->fresh()->agreed_price)->toBe('150.00');
+        expect($service->fresh()->agreed_price->amount())->toBe('150.00');
     }
 });
 

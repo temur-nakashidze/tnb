@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\MoneyCast;
 use Database\Factories\PurchaseItemFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -19,7 +20,7 @@ class PurchaseItem extends Model
     {
         return [
             'quantity' => 'decimal:3',
-            'line_cost' => 'decimal:2',
+            'line_cost' => MoneyCast::class,
         ];
     }
 

@@ -5,6 +5,7 @@ use App\Actions\Appointments\CompleteService;
 use App\Actions\Appointments\CancelAppointment;
 use App\Actions\Appointments\DeleteAppointment;
 use App\Actions\Payments\RecordClientPayment;
+use App\DTOs\Money;
 use App\Livewire\Forms\AppointmentPaymentForm;
 use App\Livewire\Forms\AppointmentEditForm;
 use App\Models\Appointment;
@@ -52,8 +53,8 @@ new class extends Component
         $this->services = $this->appointment->services->map(fn ($s): array => [
             'id' => $s->id,
             'name_snapshot' => $s->name_snapshot,
-            'list_price_snapshot' => $s->list_price_snapshot,
-            'agreed_price' => $s->agreed_price ?? $s->list_price_snapshot,
+            'list_price_snapshot' => $s->list_price_snapshot->amount(),
+            'agreed_price' => ($s->agreed_price ?? $s->list_price_snapshot)->amount(),
             'currency' => $s->currency,
             'duration_min_snapshot' => $s->duration_min_snapshot,
             'position' => $s->position,
@@ -72,7 +73,7 @@ new class extends Component
         $this->editForm->fill([
             'starts_at' => $this->appointment->starts_at->format('Y-m-d\H:i'),
             'ends_at' => $this->appointment->ends_at->format('Y-m-d\H:i'),
-            'final_charge' => (string) $this->appointment->final_charge,
+            'final_charge' => $this->appointment->final_charge->amount(),
             'currency' => $this->appointment->currency,
             'status' => $this->appointment->status,
             'notes' => $this->appointment->notes ?? '',
@@ -85,7 +86,7 @@ new class extends Component
         $this->editForm->fill([
             'starts_at' => $this->appointment->starts_at->format('Y-m-d\H:i'),
             'ends_at' => $this->appointment->ends_at->format('Y-m-d\H:i'),
-            'final_charge' => (string) $this->appointment->final_charge,
+            'final_charge' => $this->appointment->final_charge->amount(),
             'currency' => $this->appointment->currency,
             'status' => $this->appointment->status,
             'notes' => $this->appointment->notes ?? '',
@@ -104,8 +105,8 @@ new class extends Component
         $this->services = $this->appointment->services->map(fn ($s): array => [
             'id' => $s->id,
             'name_snapshot' => $s->name_snapshot,
-            'list_price_snapshot' => $s->list_price_snapshot,
-            'agreed_price' => $s->agreed_price ?? $s->list_price_snapshot,
+            'list_price_snapshot' => $s->list_price_snapshot->amount(),
+            'agreed_price' => ($s->agreed_price ?? $s->list_price_snapshot)->amount(),
             'currency' => $s->currency,
             'duration_min_snapshot' => $s->duration_min_snapshot,
             'position' => $s->position,
@@ -193,8 +194,8 @@ new class extends Component
         $this->services = $this->appointment->services->map(fn ($s): array => [
             'id' => $s->id,
             'name_snapshot' => $s->name_snapshot,
-            'list_price_snapshot' => $s->list_price_snapshot,
-            'agreed_price' => $s->agreed_price ?? $s->list_price_snapshot,
+            'list_price_snapshot' => $s->list_price_snapshot->amount(),
+            'agreed_price' => ($s->agreed_price ?? $s->list_price_snapshot)->amount(),
             'currency' => $s->currency,
             'duration_min_snapshot' => $s->duration_min_snapshot,
             'position' => $s->position,
@@ -270,21 +271,21 @@ new class extends Component
 
     public function recomputeFinancials(): void
     {
-        $chargeAllocations = '0.00';
-        $tipAllocations = '0.00';
+        $chargeAllocations = Money::zero();
+        $tipAllocations = Money::zero();
 
         foreach ($this->appointment->allocations()->get(['kind', 'amount']) as $allocation) {
             if ($allocation->kind === 'charge') {
-                $chargeAllocations = bcadd($chargeAllocations, (string) $allocation->amount, 2);
+                $chargeAllocations = $chargeAllocations->add($allocation->amount);
             } elseif ($allocation->kind === 'tip') {
-                $tipAllocations = bcadd($tipAllocations, (string) $allocation->amount, 2);
+                $tipAllocations = $tipAllocations->add($allocation->amount);
             }
         }
 
         $debtDetails = app(DebtsQuery::class)->appointmentDebt($this->appointment);
 
-        $this->paidAmount = bcadd($chargeAllocations, $tipAllocations, 2);
-        $this->tipAmount = $tipAllocations;
+        $this->paidAmount = $chargeAllocations->add($tipAllocations)->amount();
+        $this->tipAmount = $tipAllocations->amount();
         $this->creditAppliedAmount = $debtDetails['credit_applied'];
         $this->debtAmount = $debtDetails['debt'];
     }
@@ -298,42 +299,42 @@ new class extends Component
     {
         $validated = $this->paymentForm->validate();
 
-        $amount = bcadd((string) $validated['amount'], '0', 2);
-        $charge = bcadd((string) ($validated['charge_amount'] ?? '0'), '0', 2);
-        $tip = bcadd((string) ($validated['tip_amount'] ?? '0'), '0', 2);
-        $credit = bcadd((string) ($validated['credit_amount'] ?? '0'), '0', 2);
+        $amount = Money::of((string) $validated['amount']);
+        $charge = Money::of((string) ($validated['charge_amount'] ?? '0'));
+        $tip = Money::of((string) ($validated['tip_amount'] ?? '0'));
+        $credit = Money::of((string) ($validated['credit_amount'] ?? '0'));
 
-        $explained = bcadd(bcadd($charge, $tip, 2), $credit, 2);
-        if (bccomp($explained, $amount, 2) !== 0) {
+        $explained = $charge->add($tip)->add($credit);
+        if ($explained->compareTo($amount) !== 0) {
             $this->addError('paymentForm.amount', __('payments.allocations_must_equal_payment'));
             return;
         }
 
         $allocations = [];
-        if (bccomp($charge, '0.00', 2) > 0) {
+        if ($charge->isPositive()) {
             $allocations[] = [
                 'appointment_id' => $this->appointment->id,
                 'kind' => 'charge',
-                'amount' => $charge,
+                'amount' => $charge->amount(),
             ];
         }
-        if (bccomp($tip, '0.00', 2) > 0) {
+        if ($tip->isPositive()) {
             $allocations[] = [
                 'appointment_id' => $this->appointment->id,
                 'kind' => 'tip',
-                'amount' => $tip,
+                'amount' => $tip->amount(),
             ];
         }
 
         app(RecordClientPayment::class)->handle([
             'client_id' => $this->appointment->client_id,
-            'amount' => $amount,
+            'amount' => $amount->amount(),
             'currency' => 'EUR',
             'received_at' => $validated['received_at'],
             'note' => $validated['note'] ?: null,
             'request_key' => $validated['request_key'],
             'allocations' => $allocations,
-            'credit_amount' => $credit,
+            'credit_amount' => $credit->amount(),
         ]);
 
         $this->appointment->refresh(['client', 'services', 'allocations']);
@@ -522,7 +523,7 @@ new class extends Component
             <flux:separator />
             <div class="flex items-center justify-between">
                 <flux:text variant="strong">{{ __('payments.remaining_debt') }}</flux:text>
-                <flux:text class="font-medium font-mono {{ bccomp($debtAmount, '0', 2) > 0 ? 'text-amber-600' : 'text-green-600' }}">€{{ $debtAmount }}</flux:text>
+                <flux:text class="font-medium font-mono {{ Money::of($debtAmount)->isPositive() ? 'text-amber-600' : 'text-green-600' }}">€{{ $debtAmount }}</flux:text>
             </div>
             <div class="flex items-center justify-between text-xs text-zinc-500">
                 <flux:text>{{ __('payments.tip_recorded') }}</flux:text>
@@ -745,7 +746,7 @@ new class extends Component
                 <div class="flex items-center justify-between text-sm font-mono text-zinc-500">
                     <flux:text>{{ __('payments.total_allocated') }}</flux:text>
                     <flux:text>
-                        €{{ bcadd(bcadd((string) $paymentForm->charge_amount, (string) $paymentForm->tip_amount, 2), (string) $paymentForm->credit_amount, 2) }}
+                        €{{ Money::of($paymentForm->charge_amount ?: '0')->add(Money::of($paymentForm->tip_amount ?: '0'))->add(Money::of($paymentForm->credit_amount ?: '0'))->amount() }}
                     </flux:text>
                 </div>
             </flux:card.body>

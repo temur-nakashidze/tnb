@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\MoneyCast;
 use Database\Factories\AppointmentServiceFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -28,8 +29,8 @@ class AppointmentService extends Model
     protected function casts(): array
     {
         return [
-            'list_price_snapshot' => 'decimal:2',
-            'agreed_price' => 'decimal:2',
+            'list_price_snapshot' => MoneyCast::class,
+            'agreed_price' => MoneyCast::class,
             'duration_min_snapshot' => 'integer',
             'completed_at' => 'datetime',
         ];

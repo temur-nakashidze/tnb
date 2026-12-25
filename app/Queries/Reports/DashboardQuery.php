@@ -2,6 +2,7 @@
 
 namespace App\Queries\Reports;
 
+use App\DTOs\Money;
 use App\Models\Appointment;
 use App\Models\Product;
 use App\Models\Purchase;
@@ -51,20 +52,20 @@ class DashboardQuery
         // Right-now values
         $clientDebt = $debtQuery->totalAppointmentDebt($appointments);
 
-        $supplierDebt = '0.00';
+        $supplierDebt = Money::zero();
         $upcomingSupplierPayments = new Collection;
         $hasOverdueSupplierPayment = false;
         $todayDate = $now->format('Y-m-d');
         foreach (Purchase::query()->with('supplier', 'payments')->get() as $purchase) {
-            $paymentsTotal = '0.00';
+            $paymentsTotal = Money::zero();
             foreach ($purchase->payments as $payment) {
-                $paymentsTotal = bcadd($paymentsTotal, (string) $payment->amount, 2);
+                $paymentsTotal = $paymentsTotal->add($payment->amount);
             }
-            $payable = bcsub((string) $purchase->total_cost, $paymentsTotal, 2);
-            if (bccomp($payable, '0', 2) <= 0) {
+            $payable = $purchase->total_cost->subtract($paymentsTotal);
+            if ($payable->compareTo(Money::zero()) <= 0) {
                 continue;
             }
-            $supplierDebt = bcadd($supplierDebt, $payable, 2);
+            $supplierDebt = $supplierDebt->add($payable);
             $dueOn = $purchase->due_on?->format('Y-m-d');
             if ($dueOn === null) {
                 continue;
@@ -77,7 +78,7 @@ class DashboardQuery
                 'supplier' => $purchase->supplier->name,
                 'invoice_ref' => $purchase->invoice_ref,
                 'due_on' => $dueOn,
-                'payable' => $payable,
+                'payable' => $payable->amount(),
                 'status' => $status,
             ]);
         }
@@ -85,8 +86,8 @@ class DashboardQuery
         $upcomingSupplierPayments = $upcomingSupplierPayments->sortBy('due_on')->values();
 
         // Period-dependent values
-        $serviceCharges = '0.00';
-        $tips = '0.00';
+        $serviceCharges = Money::zero();
+        $tips = Money::zero();
         $appointmentCount = 0;
         $recentTransactions = new Collection;
 
@@ -105,11 +106,11 @@ class DashboardQuery
                 if (! $inPeriod) {
                     continue;
                 }
-                $amount = bcadd((string) $allocation->amount, '0', 2);
+                $amount = $allocation->amount;
                 if ($allocation->kind === 'charge') {
-                    $serviceCharges = bcadd($serviceCharges, $amount, 2);
+                    $serviceCharges = $serviceCharges->add($amount);
                 } else {
-                    $tips = bcadd($tips, $amount, 2);
+                    $tips = $tips->add($amount);
                 }
             }
         }
@@ -121,7 +122,7 @@ class DashboardQuery
                 'id' => $appointment->id,
                 'starts_at' => $appointment->starts_at,
                 'client' => $appointment->client->name,
-                'final_charge' => $appointment->final_charge,
+                'final_charge' => $appointment->final_charge->amount(),
                 'status' => $appointment->status,
             ]);
         }
@@ -159,10 +160,10 @@ class DashboardQuery
         )->take(10);
 
         return [
-            'service_charges' => bcadd($serviceCharges, '0', 2),
-            'tips' => bcadd($tips, '0', 2),
-            'client_debt' => bcadd($clientDebt, '0', 2),
-            'supplier_debt' => bcadd($supplierDebt, '0', 2),
+            'service_charges' => $serviceCharges->amount(),
+            'tips' => $tips->amount(),
+            'client_debt' => Money::of($clientDebt)->amount(),
+            'supplier_debt' => $supplierDebt->amount(),
             'appointment_count' => $appointmentCount,
             'period_label' => $periodLabel,
             'upcoming_appointments' => $upcomingAppointments,

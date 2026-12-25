@@ -73,12 +73,12 @@ test('money cast hydrates and serializes amount and currency columns', function 
 
     $model->amount = Money::of('125.50', Currency::Eur);
 
-    expect($model->getAttributes()['amount'])->toBe('125.50')
+    expect($model->getAttributes()['amount'])->toBe(12550)
         ->and($model->getAttributes()['currency'])->toBe('EUR')
         ->and($model->amount)->toBeInstanceOf(Money::class)
         ->and($model->amount->equals(Money::of('125.50')))->toBeTrue();
 
-    $model->setRawAttributes(['amount' => 42.5, 'currency' => 'EUR']);
+    $model->setRawAttributes(['amount' => 4250, 'currency' => 'EUR']);
 
     expect($model->amount)->toBeInstanceOf(Money::class)
         ->and($model->amount->amount())->toBe('42.50');

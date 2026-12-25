@@ -2,6 +2,7 @@
 
 namespace App\Actions\Expenses;
 
+use App\DTOs\Money;
 use App\Models\Expense;
 use Illuminate\Support\Facades\DB;
 
@@ -34,7 +35,7 @@ class RecordExpense
             return Expense::create([
                 'expense_category_id' => $validated['expense_category_id'],
                 'description' => $validated['description'],
-                'amount' => bcadd((string) $validated['amount'], '0', 2),
+                'amount' => Money::of((string) $validated['amount']),
                 'currency' => $validated['currency'],
                 'incurred_on' => $validated['incurred_on'],
                 'payee' => $validated['payee'] ?? null,

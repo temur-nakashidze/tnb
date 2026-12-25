@@ -18,7 +18,7 @@ new class extends Component
     public function mount(Service $service): void
     {
         $this->service = $service->load('materials.product');
-        $this->defaultPrice = (string) $service->default_price;
+        $this->defaultPrice = $service->default_price->amount();
 
         $estimate = app(ServiceMaterialCostQuery::class)->estimate($service);
         $stockByProduct = app(StockQuery::class)->quantities(array_map(
