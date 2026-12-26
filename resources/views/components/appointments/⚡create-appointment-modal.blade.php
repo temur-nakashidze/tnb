@@ -6,8 +6,7 @@ use App\Models\Service;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
-new class extends Component
-{
+new class extends Component {
     public bool $addingNewClient = false;
 
     public array $clients = [];
@@ -25,19 +24,33 @@ new class extends Component
 
     public function mount(): void
     {
-        $this->clients = Client::query()->orderBy('name')->get()->map(fn (Client $c): array => [
-            'id' => $c->id,
-            'name' => $c->name,
-            'phone' => $c->phone,
-        ])->all();
+        $this->clients = Client::query()
+            ->orderBy('name')
+            ->get()
+            ->map(
+                fn(Client $c): array => [
+                    'id' => $c->id,
+                    'name' => $c->name,
+                    'phone' => $c->phone,
+                ],
+            )
+            ->all();
 
-        $this->services = Service::query()->where('is_active', true)->with('materials.product')->orderBy('name')->get()->map(fn (Service $s): array => [
-            'id' => $s->id,
-            'name' => $s->name,
-            'category' => $s->category?->name,
-            'default_price' => $s->default_price->amount(),
-            'default_duration_min' => $s->default_duration_min,
-        ])->all();
+        $this->services = Service::query()
+            ->where('is_active', true)
+            ->with('materials.product')
+            ->orderBy('name')
+            ->get()
+            ->map(
+                fn(Service $s): array => [
+                    'id' => $s->id,
+                    'name' => $s->name,
+                    'category' => $s->category?->name,
+                    'default_price' => $s->default_price->amount(),
+                    'default_duration_min' => $s->default_duration_min,
+                ],
+            )
+            ->all();
 
         $this->selectedServices = [];
     }
@@ -68,7 +81,7 @@ new class extends Component
 
     public function toggleNewClient(): void
     {
-        $this->addingNewClient = ! $this->addingNewClient;
+        $this->addingNewClient = !$this->addingNewClient;
     }
 
     public function saveNewClient(): void
@@ -109,7 +122,7 @@ new class extends Component
         }
 
         $service = collect($this->services)->firstWhere('id', $serviceId);
-        if (! $service) {
+        if (!$service) {
             return;
         }
 
@@ -166,8 +179,8 @@ new class extends Component
             'finalCharge' => ['required', 'numeric', 'decimal:0,2', 'min:0'],
         ]);
 
-        $startsAt = $this->date.' '.$this->startTime.':00';
-        $endsAt = $this->date.' '.$this->endTime.':00';
+        $startsAt = $this->date . ' ' . $this->startTime . ':00';
+        $endsAt = $this->date . ' ' . $this->endTime . ':00';
 
         app(CreateAppointment::class)->handle([
             'client_id' => $this->selectedClientId,
@@ -206,23 +219,28 @@ new class extends Component
                             <flux:field>
                                 <div class="flex items-center">
 
-                                    <flux:label :badge="__('common.required')" badge:size="sm">{{ __('appointments.client') }}</flux:label>
+                                    <flux:label :badge="__('common.required')" badge:size="sm">{{ __('appointments.client') }}
+                                    </flux:label>
                                     <flux:spacer />
                                     <flux:button variant="ghost" wire:click="toggleNewClient" size="xs">+
                                         {{ __('appointments.quick_add') }}
                                     </flux:button>
                                 </div>
                                 <flux:select wire:model="selectedClientId" required>
-                                    <flux:select.option value="">{{ __('appointments.select_client') }}</flux:select.option>
+                                    <flux:select.option value="">{{ __('appointments.select_client') }}
+                                    </flux:select.option>
                                     @foreach ($clients as $client)
-                                        <flux:select.option wire:key="appointment-client-{{ $client['id'] }}" value="{{ $client['id'] }}">{{ $client['name'] }} ({{ $client['phone'] ?? '—' }})</flux:select.option>
+                                        <flux:select.option wire:key="appointment-client-{{ $client['id'] }}"
+                                            value="{{ $client['id'] }}">{{ $client['name'] }}
+                                            ({{ $client['phone'] ?? '—' }})</flux:select.option>
                                     @endforeach
                                 </flux:select>
                                 <flux:error name="selectedClientId" />
                                 @if ($addingNewClient)
                                     <flux:card wire:transition variant="soft" size="xs">
                                         <flux:card.header>
-                                            <flux:card.heading size="sm">{{ __('appointments.new_client') }}</flux:card.heading>
+                                            <flux:card.heading size="sm">{{ __('appointments.new_client') }}
+                                            </flux:card.heading>
                                             <flux:card.actions>
                                                 <flux:button size="xs" variant="subtle"
                                                     wire:click="toggleNewClient">{{ __('common.cancel') }}
@@ -230,41 +248,50 @@ new class extends Component
                                             </flux:card.actions>
                                         </flux:card.header>
                                         <div class="flex items-center gap-4">
-                                            <flux:input wire:model="newClientName" size="sm" placeholder="{{ __('appointments.first_last_name') }}" required />
-                                            <flux:input wire:model="newClientPhone" size="sm" placeholder="{{ __('appointments.phone_placeholder') }}" required />
-                                            <flux:button variant="primary" size="sm" wire:click="saveNewClient">{{ __('appointments.save_select_client') }}</flux:button>
+                                            <flux:input wire:model="newClientName" size="sm"
+                                                placeholder="{{ __('appointments.first_last_name') }}" required />
+                                            <flux:input wire:model="newClientPhone" size="sm"
+                                                placeholder="{{ __('appointments.phone_placeholder') }}" required />
+                                            <flux:button variant="primary" size="sm" wire:click="saveNewClient">
+                                                {{ __('appointments.save_select_client') }}</flux:button>
                                         </div>
                                     </flux:card>
                                 @endif
                             </flux:field>
                             <div class="flex items-center gap-4">
                                 <flux:field class="w-full">
-                                <flux:label :badge="__('common.required')" badge:size="sm">{{ __('appointments.date') }}</flux:label>
+                                    <flux:label :badge="__('common.required')" badge:size="sm">{{ __('appointments.date') }}
+                                    </flux:label>
                                     <flux:input type="date" wire:model="date" max="2999-12-31" required />
                                     <flux:error name="date" />
                                 </flux:field>
                                 <flux:field class="w-full">
-                                <flux:label :badge="__('common.required')" badge:size="sm">{{ __('appointments.start_time') }}</flux:label>
+                                    <flux:label :badge="__('common.required')" badge:size="sm">{{ __('appointments.start_time') }}
+                                    </flux:label>
                                     <flux:input type="time" wire:model="startTime" required />
                                     <flux:error name="startTime" />
                                 </flux:field>
                                 <flux:field class="w-full">
-                                <flux:label :badge="__('common.required')" badge:size="sm">{{ __('appointments.end_time') }}</flux:label>
+                                    <flux:label :badge="__('common.required')" badge:size="sm">{{ __('appointments.end_time') }}
+                                    </flux:label>
                                     <flux:input type="time" wire:model="endTime" required />
                                     <flux:error name="endTime" />
                                 </flux:field>
                             </div>
 
                             <flux:field>
-                                <flux:label :badge="__('common.required')" badge:size="sm">{{ __('appointments.services') }}</flux:label>
+                                <flux:label :badge="__('common.required')" badge:size="sm">{{ __('appointments.services') }}
+                                </flux:label>
                                 <flux:item.group>
                                     @forelse ($selectedServices as $index => $service)
                                         <flux:item wire:key="service-{{ $service['service_id'] }}">
-                                            <flux:item.heading size="sm">{{ $service['name_snapshot'] }}</flux:item.heading>
+                                            <flux:item.heading size="sm">{{ $service['name_snapshot'] }}
+                                            </flux:item.heading>
                                             <flux:item.subheading class="flex items-center">
                                                 {{ $service['duration_min_snapshot'] }} min
                                                 <flux:icon name="dot-ph" class="-mx-1.5"></flux:icon>
-                                                {{ __('appointments.default_price') }} €{{ $service['list_price_snapshot'] }}
+                                                {{ __('appointments.default_price') }}
+                                                €{{ $service['list_price_snapshot'] }}
                                             </flux:item.subheading>
                                             <flux:item.actions>
                                                 <flux:button size="sm" color="red" variant="subtle"
@@ -275,24 +302,33 @@ new class extends Component
                                             </flux:item.actions>
                                         </flux:item>
                                     @empty
-                                        <div class="w-full border border-dashed border-zinc-800/20 rounded-lg py-3 px-4">
-                                            <flux:text variant="muted">{{ __('appointments.no_service_selected') }}</flux:text>
+                                        <div
+                                            class="w-full border border-dashed border-zinc-800/20 rounded-lg py-3 px-4">
+                                            <flux:text variant="muted">{{ __('appointments.no_service_selected') }}
+                                            </flux:text>
                                         </div>
                                     @endforelse
                                 </flux:item.group>
                                 <div class="flex items-center gap-2">
                                     <flux:select wire:model="addServiceSelect">
-                                        <flux:select.option value="">{{ __('appointments.select_service') }}</flux:select.option>
+                                        <flux:select.option value="">{{ __('appointments.select_service') }}
+                                        </flux:select.option>
                                         @foreach ($services as $service)
-                                            <flux:select.option wire:key="appointment-service-option-{{ $service['id'] }}" value="{{ $service['id'] }}">
-                                                {{ $service['name'] }} ({{ $service['category'] ?? '—' }}) - {{ $service['default_duration_min'] }} min - €{{ $service['default_price'] }}
+                                            <flux:select.option
+                                                wire:key="appointment-service-option-{{ $service['id'] }}"
+                                                value="{{ $service['id'] }}">
+                                                {{ $service['name'] }} ({{ $service['category'] ?? '—' }}) -
+                                                {{ $service['default_duration_min'] }} min -
+                                                €{{ $service['default_price'] }}
                                             </flux:select.option>
                                         @endforeach
                                     </flux:select>
-                                    <flux:button size="sm" wire:click="addService($addServiceSelect)" :disabled="!$addServiceSelect">{{ __('appointments.add') }}</flux:button>
+                                    <flux:button size="sm" wire:click="addService($addServiceSelect)"
+                                        :disabled="!$addServiceSelect">{{ __('appointments.add') }}</flux:button>
                                 </div>
                                 <div>
-                                    <flux:button variant="ghost" size="sm" wire:click="$set('addServiceSelect', '')">
+                                    <flux:button variant="ghost" size="sm"
+                                        wire:click="$set('addServiceSelect', '')">
                                         {{ __('appointments.add_service') }}
                                     </flux:button>
                                 </div>
@@ -301,7 +337,8 @@ new class extends Component
 
                             <flux:field>
                                 <flux:label>{{ __('appointments.final_charge') }} (€)</flux:label>
-                                <flux:input type="number" min="0" step="0.01" wire:model="finalCharge" required />
+                                <flux:input type="number" min="0" step="0.01" wire:model="finalCharge"
+                                    required />
                                 <flux:error name="finalCharge" />
                             </flux:field>
 
@@ -317,10 +354,12 @@ new class extends Component
                                     <flux:card.subheading class="flex items-center">
                                         {{ count($selectedServices) }} {{ __('appointments.services_count') }}
                                         <flux:icon name="dot-ph" class="-mx-1" />
-                                        {{ array_reduce($selectedServices, fn ($carry, $svc) => $carry + (int) ($svc['duration_min_snapshot'] ?? 0), 0) }} min {{ __('appointments.total') }}
+                                        {{ array_reduce($selectedServices, fn($carry, $svc) => $carry + (int) ($svc['duration_min_snapshot'] ?? 0), 0) }}
+                                        min {{ __('appointments.total') }}
                                     </flux:card.subheading>
                                     <flux:card.actions class="mt-3 mr-3">
-                                        <flux:heading size="lg" class="font-mono">€{{ $finalCharge }}</flux:heading>
+                                        <flux:heading size="lg" class="font-mono">€{{ $finalCharge }}
+                                        </flux:heading>
                                     </flux:card.actions>
                                 </flux:card.header>
                             </flux:card>
@@ -329,8 +368,12 @@ new class extends Component
                     <flux:card.footer>
                         <div class="flex gap-2">
                             <flux:spacer />
-                            <flux:button wire:click="$set('addServiceSelect', '')">{{ __('common.cancel') }}</flux:button>
-                            <flux:button variant="primary" wire:click="save">{{ __('appointments.save_appointment') }}</flux:button>
+                            <flux:modal.close>
+                                <flux:button wire:click="$set('addServiceSelect', '')">{{ __('common.cancel') }}
+                                </flux:button>
+                            </flux:modal.close>
+                            <flux:button variant="primary" wire:click="save">{{ __('appointments.save_appointment') }}
+                            </flux:button>
                         </div>
                     </flux:card.footer>
                 </flux:card>

@@ -8,8 +8,7 @@ use Illuminate\Support\Arr;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
-new class extends Component
-{
+new class extends Component {
     public string $search = '';
     public string $statusFilter = 'all';
     public ?int $categoryFilter = null;
@@ -47,9 +46,12 @@ new class extends Component
     {
         $this->loadRecords();
 
-        $validated = validator(['edit' => request()->query('edit')], [
-            'edit' => ['nullable', 'integer', 'exists:services,id'],
-        ])->validate();
+        $validated = validator(
+            ['edit' => request()->query('edit')],
+            [
+                'edit' => ['nullable', 'integer', 'exists:services,id'],
+            ],
+        )->validate();
 
         if (isset($validated['edit'])) {
             $this->openServiceModal((int) $validated['edit']);
@@ -73,28 +75,32 @@ new class extends Component
 
     public function loadRecords(): void
     {
-        $this->services = app(ServiceQuery::class)->getPaginated(
-            $this->search ?: null,
-            $this->statusFilter,
-            $this->categoryFilter,
-        )->map(fn (ServiceModel $service): array => [
-            'id' => $service->id,
-            'name' => $service->name,
-            'service_category_id' => $service->service_category_id,
-            'category_name' => $service->category?->name,
-            'default_price' => $service->default_price->amount(),
-            'default_duration_min' => $service->default_duration_min,
-            'is_active' => $service->is_active,
-        ])->all();
+        $this->services = app(ServiceQuery::class)
+            ->getPaginated($this->search ?: null, $this->statusFilter, $this->categoryFilter)
+            ->map(
+                fn(ServiceModel $service): array => [
+                    'id' => $service->id,
+                    'name' => $service->name,
+                    'service_category_id' => $service->service_category_id,
+                    'category_name' => $service->category?->name,
+                    'default_price' => $service->default_price->amount(),
+                    'default_duration_min' => $service->default_duration_min,
+                    'is_active' => $service->is_active,
+                ],
+            )
+            ->all();
         $serviceQuery = app(ServiceQuery::class);
         $this->categories = $serviceQuery->categories()->all();
-        $this->products = $serviceQuery->activeProducts()->map(fn (Product $product): array => [
-            'id' => $product->id,
-            'name' => $product->name,
-            'unit' => $product->unit === 'custom'
-                ? ($product->custom_unit ?: 'custom')
-                : $product->unit,
-        ])->all();
+        $this->products = $serviceQuery
+            ->activeProducts()
+            ->map(
+                fn(Product $product): array => [
+                    'id' => $product->id,
+                    'name' => $product->name,
+                    'unit' => $product->unit === 'custom' ? ($product->custom_unit ?: 'custom') : $product->unit,
+                ],
+            )
+            ->all();
     }
 
     public function openServiceModal(?int $serviceId = null): void
@@ -112,10 +118,14 @@ new class extends Component
                 'default_duration_min' => (string) $service->default_duration_min,
                 'is_active' => $service->is_active,
                 'internal_notes' => $service->internal_notes ?? '',
-                'materials' => $service->materials->map(fn ($material): array => [
-                    'product_id' => $material->product_id,
-                    'default_quantity' => $material->default_quantity,
-                ])->all(),
+                'materials' => $service->materials
+                    ->map(
+                        fn($material): array => [
+                            'product_id' => $material->product_id,
+                            'default_quantity' => $material->default_quantity,
+                        ],
+                    )
+                    ->all(),
             ]);
         } else {
             $this->serviceForm->reset();
@@ -131,21 +141,12 @@ new class extends Component
 
         if ($this->editingServiceId) {
             $service = app(ServiceQuery::class)->find($this->editingServiceId);
-            app(\App\Actions\Services\UpdateService::class)->handle(
-                $service,
-                $serviceData,
-            );
-            app(\App\Actions\Services\UpdateServiceMaterials::class)->handle(
-                $service,
-                $validated['materials'],
-            );
+            app(\App\Actions\Services\UpdateService::class)->handle($service, $serviceData);
+            app(\App\Actions\Services\UpdateServiceMaterials::class)->handle($service, $validated['materials']);
             $message = __('services.service_updated');
         } else {
             $service = app(\App\Actions\Services\CreateService::class)->handle($serviceData);
-            app(\App\Actions\Services\UpdateServiceMaterials::class)->handle(
-                $service,
-                $validated['materials'],
-            );
+            app(\App\Actions\Services\UpdateServiceMaterials::class)->handle($service, $validated['materials']);
             $message = __('services.service_created');
         }
 
@@ -156,10 +157,7 @@ new class extends Component
 
     public function setServiceActive(int $serviceId, bool $active): void
     {
-        app(\App\Actions\Services\SetServiceActive::class)->handle(
-            app(ServiceQuery::class)->find($serviceId),
-            $active,
-        );
+        app(\App\Actions\Services\SetServiceActive::class)->handle(app(ServiceQuery::class)->find($serviceId), $active);
         $this->loadRecords();
         $this->dispatch('notify', message: $active ? __('services.service_activated') : __('services.service_deactivated'));
     }
@@ -196,10 +194,7 @@ new class extends Component
         ]);
 
         if ($this->editingCategoryId) {
-            app(\App\Actions\Services\UpdateServiceCategory::class)->handle(
-                app(ServiceQuery::class)->findCategory($this->editingCategoryId),
-                $this->categoryForm,
-            );
+            app(\App\Actions\Services\UpdateServiceCategory::class)->handle(app(ServiceQuery::class)->findCategory($this->editingCategoryId), $this->categoryForm);
             $message = __('services.category_updated');
         } else {
             app(\App\Actions\Services\CreateServiceCategory::class)->handle($this->categoryForm);
@@ -217,13 +212,15 @@ new class extends Component
     <x-page-header title="{{ __('services.title') }}">
         <x-slot:actions>
             <flux:button wire:click="openCategoryModal">{{ __('services.manage_categories') }}</flux:button>
-            <flux:button variant="primary" icon="plus" wire:click="openServiceModal">{{ __('services.add_service') }}</flux:button>
+            <flux:button variant="primary" icon="plus" wire:click="openServiceModal">{{ __('services.add_service') }}
+            </flux:button>
         </x-slot:actions>
     </x-page-header>
 
     <div class="space-y-4">
         <div class="flex items-center gap-2 flex-wrap">
-            <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass" placeholder="{{ __('services.search_services') }}" class="max-w-md" />
+            <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass"
+                placeholder="{{ __('services.search_services') }}" class="max-w-md" />
             <flux:select wire:model.live="statusFilter" class="w-40">
                 <flux:select.option value="all">{{ __('services.status_all') }}</flux:select.option>
                 <flux:select.option value="active">{{ __('services.active') }}</flux:select.option>
@@ -232,7 +229,8 @@ new class extends Component
             <flux:select wire:model.live="categoryFilter" class="w-48">
                 <flux:select.option value="">{{ __('services.category_all') }}</flux:select.option>
                 @foreach ($categories as $category)
-                    <flux:select.option wire:key="service-category-filter-{{ $category->id }}" value="{{ $category->id }}">{{ $category->name }}</flux:select.option>
+                    <flux:select.option wire:key="service-category-filter-{{ $category->id }}"
+                        value="{{ $category->id }}">{{ $category->name }}</flux:select.option>
                 @endforeach
             </flux:select>
         </div>
@@ -252,8 +250,10 @@ new class extends Component
                         <flux:table.row wire:key="service-{{ $service['id'] }}">
                             <flux:table.cell class="py-4" variant="strong">{{ $service['name'] }}</flux:table.cell>
                             <flux:table.cell>{{ $service['category_name'] ?? '—' }}</flux:table.cell>
-                            <flux:table.cell class="font-mono" variant="strong">€{{ $service['default_price'] }}</flux:table.cell>
-                            <flux:table.cell class="font-mono">{{ $service['default_duration_min'] }} min</flux:table.cell>
+                            <flux:table.cell class="font-mono" variant="strong">€{{ $service['default_price'] }}
+                            </flux:table.cell>
+                            <flux:table.cell class="font-mono">{{ $service['default_duration_min'] }} min
+                            </flux:table.cell>
                             <flux:table.cell>
                                 <flux:badge size="sm" color="{{ $service['is_active'] ? 'green' : 'gray' }}">
                                     {{ $service['is_active'] ? __('services.active') : __('services.inactive') }}
@@ -263,12 +263,19 @@ new class extends Component
                                 <flux:dropdown>
                                     <flux:button icon="ellipsis-horizontal" variant="filled-bordered" size="sm" />
                                     <flux:menu>
-                                        <flux:menu.item :href="route('services.show', $service['id'])" icon="eye">{{ __('services.view') }}</flux:menu.item>
-                                        <flux:menu.item icon="pencil-square" wire:click="openServiceModal({{ $service['id'] }})">{{ __('services.edit') }}</flux:menu.item>
+                                        <flux:menu.item :href="route('services.show', $service['id'])" icon="eye">{{ __('services.view') }}
+                                        </flux:menu.item>
+                                        <flux:menu.item icon="pencil-square"
+                                            wire:click="openServiceModal({{ $service['id'] }})">
+                                            {{ __('services.edit') }}</flux:menu.item>
                                         @if ($service['is_active'])
-                                            <flux:menu.item icon="pause" wire:click="setServiceActive({{ $service['id'] }}, false)">{{ __('services.deactivate') }}</flux:menu.item>
+                                            <flux:menu.item icon="pause"
+                                                wire:click="setServiceActive({{ $service['id'] }}, false)">
+                                                {{ __('services.deactivate') }}</flux:menu.item>
                                         @else
-                                            <flux:menu.item icon="play" wire:click="setServiceActive({{ $service['id'] }}, true)">{{ __('services.activate') }}</flux:menu.item>
+                                            <flux:menu.item icon="play"
+                                                wire:click="setServiceActive({{ $service['id'] }}, true)">
+                                                {{ __('services.activate') }}</flux:menu.item>
                                         @endif
                                     </flux:menu>
                                 </flux:dropdown>
@@ -288,110 +295,143 @@ new class extends Component
     </div>
 
     <flux:modal wire:model="showServiceModal" name="service-form" variant="bare" class="md:w-xl">
-        <flux:card body="inset" variant="soft" class="border border-zinc-900/30 shadow-md shadow-zinc-800/5">
-            <flux:card.header>
-                <flux:card.heading>{{ $editingServiceId ? __('services.edit_service') : __('services.add_service') }}</flux:card.heading>
-            </flux:card.header>
-            <flux:card.body>
-                <form wire:submit="saveService" class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <flux:field class="sm:col-span-2">
-                        <flux:label>{{ __('services.service_name') }}</flux:label>
-                        <flux:input wire:model="serviceForm.name" required />
-                        <flux:error name="serviceForm.name" />
-                    </flux:field>
-                    <flux:field>
-                        <flux:label>{{ __('services.category') }}</flux:label>
-                        <flux:select wire:model="serviceForm.service_category_id">
-                            <flux:select.option value="">{{ __('services.category_none') }}</flux:select.option>
-                            @foreach ($categories as $category)
-                                <flux:select.option wire:key="service-category-option-{{ $category->id }}" value="{{ $category->id }}">{{ $category->name }}</flux:select.option>
-                            @endforeach
-                        </flux:select>
-                        <flux:error name="serviceForm.service_category_id" />
-                    </flux:field>
-                    <flux:field>
-                        <flux:label>{{ __('services.status') }}</flux:label>
-                        <flux:toggle wire:model="serviceForm.is_active">{{ __('services.active') }}</flux:toggle>
-                    </flux:field>
-                    <flux:field>
-                        <flux:label>{{ __('services.default_price') }} (€)</flux:label>
-                        <flux:input type="number" min="0" step="0.01" wire:model="serviceForm.default_price" required />
-                        <flux:error name="serviceForm.default_price" />
-                    </flux:field>
-                    <flux:field>
-                        <flux:label>{{ __('services.default_duration') }} (min)</flux:label>
-                        <flux:input type="number" min="0" step="1" wire:model="serviceForm.default_duration_min" required />
-                        <flux:error name="serviceForm.default_duration_min" />
-                    </flux:field>
-                    <flux:field class="sm:col-span-2">
-                        <flux:label>{{ __('services.description') }}</flux:label>
-                        <flux:textarea wire:model="serviceForm.description" rows="2" />
-                        <flux:error name="serviceForm.description" />
-                    </flux:field>
-                    <flux:field class="sm:col-span-2">
-                        <flux:label>{{ __('services.internal_notes') }}</flux:label>
-                        <flux:textarea wire:model="serviceForm.internal_notes" rows="3" />
-                        <flux:error name="serviceForm.internal_notes" />
-                    </flux:field>
-                    <div class="sm:col-span-2 space-y-3">
-                        <flux:heading size="sm">{{ __('services.default_materials') }}</flux:heading>
-                        @foreach ($serviceForm->materials as $index => $row)
-                            <div class="grid grid-cols-12 gap-3 items-end" wire:key="material-row-{{ $index }}">
-                                <flux:field class="col-span-7">
-                                    <flux:label>{{ __('services.product') }}</flux:label>
-                                    <flux:select wire:model="serviceForm.materials.{{ $index }}.product_id">
-                                        <flux:select.option value="">{{ __('services.select_product') }}</flux:select.option>
-                                        @foreach ($products as $product)
-                                            <flux:select.option wire:key="service-material-product-{{ $product['id'] }}" value="{{ $product['id'] }}">{{ $product['name'] }}</flux:select.option>
-                                        @endforeach
-                                    </flux:select>
-                                    <flux:error name="serviceForm.materials.{{ $index }}.product_id" />
-                                </flux:field>
-                                <flux:field class="col-span-4">
-                                    <flux:label>{{ __('services.quantity') }}</flux:label>
-                                    <flux:input type="number" min="0.001" step="0.001" wire:model="serviceForm.materials.{{ $index }}.default_quantity" />
-                                    <flux:error name="serviceForm.materials.{{ $index }}.default_quantity" />
-                                </flux:field>
-                                <flux:button class="col-span-1" icon="trash" variant="ghost" color="red" wire:click="removeMaterialRow({{ $index }})" />
+        <div class="bg-zinc-50/30 border border-zinc-900/15 p-2.5 rounded-2xl">
+            <div class="bg-zinc-50 rounded-xl ">
+                <flux:card body="inset" variant="soft" class="border border-zinc-900/30 shadow-md shadow-zinc-800/5">
+                    <flux:card.header>
+                        <flux:card.heading>
+                            {{ $editingServiceId ? __('services.edit_service') : __('services.add_service') }}
+                        </flux:card.heading>
+                    </flux:card.header>
+                    <flux:card.body>
+                        <form wire:submit="saveService" class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <flux:field class="sm:col-span-2">
+                                <flux:label>{{ __('services.service_name') }}</flux:label>
+                                <flux:input wire:model="serviceForm.name" required />
+                                <flux:error name="serviceForm.name" />
+                            </flux:field>
+                            <flux:field>
+                                <flux:label>{{ __('services.category') }}</flux:label>
+                                <flux:select wire:model="serviceForm.service_category_id">
+                                    <flux:select.option value="">{{ __('services.category_none') }}
+                                    </flux:select.option>
+                                    @foreach ($categories as $category)
+                                        <flux:select.option wire:key="service-category-option-{{ $category->id }}"
+                                            value="{{ $category->id }}">{{ $category->name }}</flux:select.option>
+                                    @endforeach
+                                </flux:select>
+                                <flux:error name="serviceForm.service_category_id" />
+                            </flux:field>
+                            <flux:field>
+                                <flux:label>{{ __('services.status') }}</flux:label>
+                                <flux:toggle wire:model="serviceForm.is_active">{{ __('services.active') }}
+                                </flux:toggle>
+                            </flux:field>
+                            <flux:field>
+                                <flux:label>{{ __('services.default_price') }} (€)</flux:label>
+                                <flux:input type="number" min="0" step="0.01"
+                                    wire:model="serviceForm.default_price" required />
+                                <flux:error name="serviceForm.default_price" />
+                            </flux:field>
+                            <flux:field>
+                                <flux:label>{{ __('services.default_duration') }} (min)</flux:label>
+                                <flux:input type="number" min="0" step="1"
+                                    wire:model="serviceForm.default_duration_min" required />
+                                <flux:error name="serviceForm.default_duration_min" />
+                            </flux:field>
+                            <flux:field class="sm:col-span-2">
+                                <flux:label>{{ __('services.description') }}</flux:label>
+                                <flux:textarea wire:model="serviceForm.description" rows="2" />
+                                <flux:error name="serviceForm.description" />
+                            </flux:field>
+                            <flux:field class="sm:col-span-2">
+                                <flux:label>{{ __('services.internal_notes') }}</flux:label>
+                                <flux:textarea wire:model="serviceForm.internal_notes" rows="3" />
+                                <flux:error name="serviceForm.internal_notes" />
+                            </flux:field>
+                            <div class="sm:col-span-2 space-y-3">
+                                <flux:heading size="sm">{{ __('services.default_materials') }}</flux:heading>
+                                @foreach ($serviceForm->materials as $index => $row)
+                                    <div class="grid grid-cols-12 gap-3 items-end"
+                                        wire:key="material-row-{{ $index }}">
+                                        <flux:field class="col-span-7">
+                                            <flux:label>{{ __('services.product') }}</flux:label>
+                                            <flux:select
+                                                wire:model="serviceForm.materials.{{ $index }}.product_id">
+                                                <flux:select.option value="">{{ __('services.select_product') }}
+                                                </flux:select.option>
+                                                @foreach ($products as $product)
+                                                    <flux:select.option
+                                                        wire:key="service-material-product-{{ $product['id'] }}"
+                                                        value="{{ $product['id'] }}">{{ $product['name'] }}
+                                                    </flux:select.option>
+                                                @endforeach
+                                            </flux:select>
+                                            <flux:error name="serviceForm.materials.{{ $index }}.product_id" />
+                                        </flux:field>
+                                        <flux:field class="col-span-4">
+                                            <flux:label>{{ __('services.quantity') }}</flux:label>
+                                            <flux:input type="number" min="0.001" step="0.001"
+                                                wire:model="serviceForm.materials.{{ $index }}.default_quantity" />
+                                            <flux:error
+                                                name="serviceForm.materials.{{ $index }}.default_quantity" />
+                                        </flux:field>
+                                        <flux:button class="col-span-1" icon="trash" variant="ghost" color="red"
+                                            wire:click="removeMaterialRow({{ $index }})" />
+                                    </div>
+                                @endforeach
+                                <flux:button icon="plus" wire:click="addMaterialRow">
+                                    {{ __('services.add_material') }}</flux:button>
                             </div>
-                        @endforeach
-                        <flux:button icon="plus" wire:click="addMaterialRow">{{ __('services.add_material') }}</flux:button>
-                    </div>
-                </form>
-            </flux:card.body>
-            <flux:card.footer>
-                <div class="flex justify-end gap-2">
-                    <flux:modal.close><flux:button>{{ __('common.cancel') }}</flux:button></flux:modal.close>
-                    <flux:button variant="primary" wire:click="saveService">{{ __('common.save') }}</flux:button>
-                </div>
-            </flux:card.footer>
-        </flux:card>
+                        </form>
+                    </flux:card.body>
+                    <flux:card.footer>
+                        <div class="flex justify-end gap-2">
+                            <flux:modal.close>
+                                <flux:button>{{ __('common.cancel') }}</flux:button>
+                            </flux:modal.close>
+                            <flux:button variant="primary" wire:click="saveService">{{ __('common.save') }}
+                            </flux:button>
+                        </div>
+                    </flux:card.footer>
+                </flux:card>
+            </div>
+        </div>
     </flux:modal>
 
     <flux:modal wire:model="showCategoryModal" name="service-category-form" variant="bare" class="max-w-md">
-        <flux:card body="inset" variant="soft">
-            <flux:card.header>
-                <flux:card.heading>{{ $editingCategoryId ? __('services.edit_category') : __('services.manage_categories') }}</flux:card.heading>
-            </flux:card.header>
-            <flux:card.body class="space-y-4">
-                <flux:field>
-                    <flux:label>{{ __('services.category_name') }}</flux:label>
-                    <flux:input wire:model="categoryForm.name" required />
-                    <flux:error name="categoryForm.name" />
-                </flux:field>
-                <flux:field>
-                    <flux:label>{{ __('services.position') }}</flux:label>
-                    <flux:input type="number" min="0" wire:model="categoryForm.position" />
-                    <flux:error name="categoryForm.position" />
-                </flux:field>
-                <flux:toggle wire:model="categoryForm.is_active">{{ __('services.active') }}</flux:toggle>
-            </flux:card.body>
-            <flux:card.footer>
-                <div class="flex justify-end gap-2">
-                    <flux:modal.close><flux:button>{{ __('common.cancel') }}</flux:button></flux:modal.close>
-                    <flux:button variant="primary" wire:click="saveCategory">{{ __('common.save') }}</flux:button>
-                </div>
-            </flux:card.footer>
-        </flux:card>
+        <div class="bg-zinc-50/30 border border-zinc-900/15 p-2.5 rounded-2xl">
+            <div class="bg-zinc-50 rounded-xl ">
+                <flux:card body="inset" variant="soft">
+                    <flux:card.header>
+                        <flux:card.heading>
+                            {{ $editingCategoryId ? __('services.edit_category') : __('services.manage_categories') }}
+                        </flux:card.heading>
+                    </flux:card.header>
+                    <flux:card.body class="space-y-4">
+                        <flux:field>
+                            <flux:label>{{ __('services.category_name') }}</flux:label>
+                            <flux:input wire:model="categoryForm.name" required />
+                            <flux:error name="categoryForm.name" />
+                        </flux:field>
+                        <flux:field>
+                            <flux:label>{{ __('services.position') }}</flux:label>
+                            <flux:input type="number" min="0" wire:model="categoryForm.position" />
+                            <flux:error name="categoryForm.position" />
+                        </flux:field>
+                        <flux:toggle wire:model="categoryForm.is_active">{{ __('services.active') }}</flux:toggle>
+                    </flux:card.body>
+                    <flux:card.footer>
+                        <div class="flex justify-end gap-2">
+                            <flux:modal.close>
+                                <flux:button>{{ __('common.cancel') }}</flux:button>
+                            </flux:modal.close>
+                            <flux:button variant="primary" wire:click="saveCategory">{{ __('common.save') }}
+                            </flux:button>
+                        </div>
+                    </flux:card.footer>
+                </flux:card>
+            </div>
+        </div>
     </flux:modal>
 </div>

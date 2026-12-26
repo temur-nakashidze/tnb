@@ -9,8 +9,7 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
-new class extends Component
-{
+new class extends Component {
     public array $categories = [];
     public array $inventoryOverview = [
         'active' => 0,
@@ -93,19 +92,19 @@ new class extends Component
 
     public function projectedQuantity(): string
     {
-        if (! $this->movementProductId) {
+        if (!$this->movementProductId) {
             return '0';
         }
 
         $current = app(StockQuery::class)->quantityForProduct($this->movementProductId);
         $quantity = trim((string) $this->movementForm['quantity']);
 
-        if (! is_numeric($quantity) || bccomp($quantity, '0', 3) === 0) {
+        if (!is_numeric($quantity) || bccomp($quantity, '0', 3) === 0) {
             return $current;
         }
 
         if ($this->movementForm['type'] === 'manual_decrease') {
-            $quantity = '-'.ltrim($quantity, '-');
+            $quantity = '-' . ltrim($quantity, '-');
         } elseif ($this->movementForm['type'] === 'manual_increase') {
             $quantity = ltrim($quantity, '+');
         }
@@ -183,10 +182,7 @@ new class extends Component
         $data = $this->productForm->validate();
 
         if ($this->editingProductId) {
-            app(\App\Actions\Inventory\UpdateProduct::class)->handle(
-                app(InventoryQuery::class)->findProduct($this->editingProductId),
-                $data,
-            );
+            app(\App\Actions\Inventory\UpdateProduct::class)->handle(app(InventoryQuery::class)->findProduct($this->editingProductId), $data);
             $message = __('inventory.product_updated');
         } else {
             app(\App\Actions\Inventory\CreateProduct::class)->handle($data);
@@ -207,13 +203,11 @@ new class extends Component
 
     public function deleteProduct(): void
     {
-        if (! $this->productToDelete) {
+        if (!$this->productToDelete) {
             return;
         }
 
-        app(\App\Actions\Inventory\DeleteProduct::class)->handle(
-            app(InventoryQuery::class)->findProduct($this->productToDelete),
-        );
+        app(\App\Actions\Inventory\DeleteProduct::class)->handle(app(InventoryQuery::class)->findProduct($this->productToDelete));
 
         $this->confirmProductDelete = false;
         $this->productToDelete = null;
@@ -253,10 +247,7 @@ new class extends Component
         ]);
 
         if ($this->editingCategoryId) {
-            app(\App\Actions\Inventory\UpdateProductCategory::class)->handle(
-                app(InventoryQuery::class)->findCategory($this->editingCategoryId),
-                $this->categoryForm,
-            );
+            app(\App\Actions\Inventory\UpdateProductCategory::class)->handle(app(InventoryQuery::class)->findCategory($this->editingCategoryId), $this->categoryForm);
             $message = __('inventory.category_updated');
         } else {
             app(\App\Actions\Inventory\CreateProductCategory::class)->handle($this->categoryForm);
@@ -272,9 +263,7 @@ new class extends Component
 
     public function deleteCategory(int $categoryId): void
     {
-        app(\App\Actions\Inventory\DeleteProductCategory::class)->handle(
-            app(InventoryQuery::class)->findCategory($categoryId),
-        );
+        app(\App\Actions\Inventory\DeleteProductCategory::class)->handle(app(InventoryQuery::class)->findCategory($categoryId));
         $this->loadRecords();
         $this->dispatch('notify', message: __('inventory.category_deleted'));
     }
@@ -285,7 +274,8 @@ new class extends Component
     <x-page-header title="{{ __('inventory.title') }}">
         <x-slot:actions>
             <flux:button icon="tag" wire:click="openCategoryModal">{{ __('inventory.add_category') }}</flux:button>
-            <flux:button variant="primary" icon="plus" wire:click="openProductModal">{{ __('inventory.add_product') }}</flux:button>
+            <flux:button variant="primary" icon="plus" wire:click="openProductModal">{{ __('inventory.add_product') }}
+            </flux:button>
         </x-slot:actions>
     </x-page-header>
 
@@ -312,7 +302,8 @@ new class extends Component
             <flux:text variant="muted">{{ __('inventory.estimated_stock_value') }}:</flux:text>
             <flux:text class="font-mono font-semibold">€{{ $inventoryOverview['stock_value'] }}</flux:text>
         </div>
-        <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass" placeholder="{{ __('inventory.search_products') }}" class="max-w-md" />
+        <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass"
+            placeholder="{{ __('inventory.search_products') }}" class="max-w-md" />
 
         <flux:card>
             <flux:table bleed>
@@ -331,9 +322,12 @@ new class extends Component
                         <flux:table.row wire:key="product-{{ $product->id }}">
                             <flux:table.cell class="py-4" variant="strong">{{ $product->name }}</flux:table.cell>
                             <flux:table.cell>{{ $product->category?->name ?? '—' }}</flux:table.cell>
-                            <flux:table.cell>{{ $product->unit === 'custom' ? $product->custom_unit : $product->unit }}</flux:table.cell>
+                            <flux:table.cell>{{ $product->unit === 'custom' ? $product->custom_unit : $product->unit }}
+                            </flux:table.cell>
                             <flux:table.cell>
-                                <flux:text color="{{ $product->stock_negative ? 'red' : ($product->stock_low ? 'amber' : null) }}" class="font-mono">
+                                <flux:text
+                                    color="{{ $product->stock_negative ? 'red' : ($product->stock_low ? 'amber' : null) }}"
+                                    class="font-mono">
                                     {{ $product->current_quantity }}
                                 </flux:text>
                             </flux:table.cell>
@@ -347,12 +341,19 @@ new class extends Component
                                 <flux:dropdown>
                                     <flux:button icon="ellipsis-horizontal" variant="filled-bordered" size="sm" />
                                     <flux:menu>
-                                        <flux:menu.item :href="route('inventory.show', $product)" icon="eye">{{ __('inventory.view_product') }}</flux:menu.item>
-                                        <flux:menu.item icon="arrow-up-circle" wire:click="openMovementModal({{ $product->id }})">{{ __('inventory.record_movement') }}</flux:menu.item>
+                                        <flux:menu.item :href="route('inventory.show', $product)" icon="eye">
+                                            {{ __('inventory.view_product') }}</flux:menu.item>
+                                        <flux:menu.item icon="arrow-up-circle"
+                                            wire:click="openMovementModal({{ $product->id }})">
+                                            {{ __('inventory.record_movement') }}</flux:menu.item>
                                         <flux:menu.separator />
-                                        <flux:menu.item icon="pencil-square" wire:click="openProductModal({{ $product->id }})">{{ __('inventory.edit') }}</flux:menu.item>
+                                        <flux:menu.item icon="pencil-square"
+                                            wire:click="openProductModal({{ $product->id }})">
+                                            {{ __('inventory.edit') }}</flux:menu.item>
                                         <flux:menu.separator />
-                                        <flux:menu.item icon="trash" color="red" wire:click="confirmProductDelete({{ $product->id }})">{{ __('inventory.delete') }}</flux:menu.item>
+                                        <flux:menu.item icon="trash" color="red"
+                                            wire:click="confirmProductDelete({{ $product->id }})">
+                                            {{ __('inventory.delete') }}</flux:menu.item>
                                     </flux:menu>
                                 </flux:dropdown>
                             </flux:table.cell>
@@ -375,9 +376,11 @@ new class extends Component
                 </flux:card.header>
                 <div class="p-4 flex flex-wrap gap-2">
                     @foreach ($categories as $category)
-                        <flux:badge wire:key="category-{{ $category->id }}" size="sm" color="{{ $category->is_active ? 'green' : 'gray' }}">
+                        <flux:badge wire:key="category-{{ $category->id }}" size="sm"
+                            color="{{ $category->is_active ? 'green' : 'gray' }}">
                             {{ $category->name }}
-                            <button type="button" class="ml-2" wire:click="openCategoryModal({{ $category->id }})" aria-label="{{ __('inventory.edit_category') }}">•</button>
+                            <button type="button" class="ml-2" wire:click="openCategoryModal({{ $category->id }})"
+                                aria-label="{{ __('inventory.edit_category') }}">•</button>
                         </flux:badge>
                     @endforeach
                 </div>
@@ -386,91 +389,116 @@ new class extends Component
     </div>
 
     <flux:modal wire:model="showProductModal" name="product-form" variant="bare" class="md:w-xl">
-        <flux:card body="inset" variant="soft" class="border border-zinc-900/30 shadow-md shadow-zinc-800/5">
-            <flux:card.header>
-                <flux:card.heading>{{ $editingProductId ? __('inventory.edit_product') : __('inventory.add_product') }}</flux:card.heading>
-            </flux:card.header>
-            <flux:card.body>
-                <form wire:submit="saveProduct" class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <flux:field>
-                        <flux:label>{{ __('inventory.product') }}</flux:label>
-                        <flux:input wire:model="productForm.name" required />
-                        <flux:error name="productForm.name" />
-                    </flux:field>
-                    <flux:field>
-                        <flux:label>{{ __('inventory.category') }}</flux:label>
-                        <flux:select wire:model="productForm.product_category_id">
-                            <flux:select.option value="">{{ __('inventory.no_category') }}</flux:select.option>
-                            @foreach ($categories as $category)
-                                <flux:select.option wire:key="product-category-option-{{ $category->id }}" value="{{ $category->id }}">{{ $category->name }}</flux:select.option>
-                            @endforeach
-                        </flux:select>
-                        <flux:error name="productForm.product_category_id" />
-                    </flux:field>
-                    <flux:field>
-                        <flux:label>{{ __('inventory.unit') }}</flux:label>
-                        <flux:select wire:model="productForm.unit">
-                            @foreach (['pcs', 'ml', 'g', 'U', 'box', 'vial', 'custom'] as $unit)
-                                <flux:select.option wire:key="product-unit-{{ $unit }}" value="{{ $unit }}">{{ $unit }}</flux:select.option>
-                            @endforeach
-                        </flux:select>
-                        <flux:error name="productForm.unit" />
-                    </flux:field>
-                    @if ($productForm->unit === 'custom')
-                        <flux:field>
-                            <flux:label>{{ __('inventory.custom_unit') }}</flux:label>
-                            <flux:input wire:model="productForm.custom_unit" required />
-                            <flux:error name="productForm.custom_unit" />
-                        </flux:field>
-                    @endif
-                    <flux:field>
-                        <flux:label>{{ __('inventory.min_stock') }}</flux:label>
-                        <flux:input type="number" min="0" step="0.001" wire:model="productForm.min_stock" required />
-                        <flux:error name="productForm.min_stock" />
-                    </flux:field>
-                    <flux:field>
-                        <flux:label>{{ __('inventory.status') }}</flux:label>
-                        <flux:toggle wire:model="productForm.is_active">{{ __('inventory.active') }}</flux:toggle>
-                    </flux:field>
-                    <flux:field class="sm:col-span-2">
-                        <flux:label>{{ __('inventory.description') }}</flux:label>
-                        <flux:textarea wire:model="productForm.description" rows="2" />
-                        <flux:error name="productForm.description" />
-                    </flux:field>
-                    <flux:field class="sm:col-span-2">
-                        <flux:label>{{ __('inventory.notes') }}</flux:label>
-                        <flux:textarea wire:model="productForm.notes" rows="2" />
-                        <flux:error name="productForm.notes" />
-                    </flux:field>
-                </form>
-            </flux:card.body>
-            <flux:card.footer>
-                <div class="flex justify-end gap-2">
-                    <flux:modal.close><flux:button>{{ __('common.cancel') }}</flux:button></flux:modal.close>
-                    <flux:button variant="primary" wire:click="saveProduct">{{ __('common.save') }}</flux:button>
-                </div>
-            </flux:card.footer>
-        </flux:card>
+        <div class="bg-zinc-50/30 border border-zinc-900/15 p-2.5 rounded-2xl">
+            <div class="bg-zinc-50 rounded-xl ">
+                <flux:card body="inset" variant="soft" class="border border-zinc-900/30 shadow-md shadow-zinc-800/5">
+                    <flux:card.header>
+                        <flux:card.heading>
+                            {{ $editingProductId ? __('inventory.edit_product') : __('inventory.add_product') }}
+                        </flux:card.heading>
+                    </flux:card.header>
+                    <flux:card.body>
+                        <form wire:submit="saveProduct" class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <flux:field>
+                                <flux:label>{{ __('inventory.product') }}</flux:label>
+                                <flux:input wire:model="productForm.name" required />
+                                <flux:error name="productForm.name" />
+                            </flux:field>
+                            <flux:field>
+                                <flux:label>{{ __('inventory.category') }}</flux:label>
+                                <flux:select wire:model="productForm.product_category_id">
+                                    <flux:select.option value="">{{ __('inventory.no_category') }}
+                                    </flux:select.option>
+                                    @foreach ($categories as $category)
+                                        <flux:select.option wire:key="product-category-option-{{ $category->id }}"
+                                            value="{{ $category->id }}">{{ $category->name }}</flux:select.option>
+                                    @endforeach
+                                </flux:select>
+                                <flux:error name="productForm.product_category_id" />
+                            </flux:field>
+                            <flux:field>
+                                <flux:label>{{ __('inventory.unit') }}</flux:label>
+                                <flux:select wire:model="productForm.unit">
+                                    @foreach (['pcs', 'ml', 'g', 'U', 'box', 'vial', 'custom'] as $unit)
+                                        <flux:select.option wire:key="product-unit-{{ $unit }}"
+                                            value="{{ $unit }}">{{ $unit }}</flux:select.option>
+                                    @endforeach
+                                </flux:select>
+                                <flux:error name="productForm.unit" />
+                            </flux:field>
+                            @if ($productForm->unit === 'custom')
+                                <flux:field>
+                                    <flux:label>{{ __('inventory.custom_unit') }}</flux:label>
+                                    <flux:input wire:model="productForm.custom_unit" required />
+                                    <flux:error name="productForm.custom_unit" />
+                                </flux:field>
+                            @endif
+                            <flux:field>
+                                <flux:label>{{ __('inventory.min_stock') }}</flux:label>
+                                <flux:input type="number" min="0" step="0.001"
+                                    wire:model="productForm.min_stock" required />
+                                <flux:error name="productForm.min_stock" />
+                            </flux:field>
+                            <flux:field>
+                                <flux:label>{{ __('inventory.status') }}</flux:label>
+                                <flux:toggle wire:model="productForm.is_active">{{ __('inventory.active') }}
+                                </flux:toggle>
+                            </flux:field>
+                            <flux:field class="sm:col-span-2">
+                                <flux:label>{{ __('inventory.description') }}</flux:label>
+                                <flux:textarea wire:model="productForm.description" rows="2" />
+                                <flux:error name="productForm.description" />
+                            </flux:field>
+                            <flux:field class="sm:col-span-2">
+                                <flux:label>{{ __('inventory.notes') }}</flux:label>
+                                <flux:textarea wire:model="productForm.notes" rows="2" />
+                                <flux:error name="productForm.notes" />
+                            </flux:field>
+                        </form>
+                    </flux:card.body>
+                    <flux:card.footer>
+                        <div class="flex justify-end gap-2">
+                            <flux:modal.close>
+                                <flux:button>{{ __('common.cancel') }}</flux:button>
+                            </flux:modal.close>
+                            <flux:button variant="primary" wire:click="saveProduct">{{ __('common.save') }}
+                            </flux:button>
+                        </div>
+                    </flux:card.footer>
+                </flux:card>
+            </div>
+        </div>
     </flux:modal>
 
     <flux:modal wire:model="showCategoryModal" name="category-form" variant="bare" class="max-w-md">
-        <flux:card body="inset" variant="soft">
-            <flux:card.header><flux:card.heading>{{ $editingCategoryId ? __('inventory.edit_category') : __('inventory.add_category') }}</flux:card.heading></flux:card.header>
-            <flux:card.body class="space-y-4">
-                <flux:field>
-                    <flux:label>{{ __('inventory.category_name') }}</flux:label>
-                    <flux:input wire:model="categoryForm.name" required />
-                    <flux:error name="categoryForm.name" />
-                </flux:field>
-                <flux:toggle wire:model="categoryForm.is_active">{{ __('inventory.active') }}</flux:toggle>
-            </flux:card.body>
-            <flux:card.footer>
-                <div class="flex justify-end gap-2">
-                    <flux:modal.close><flux:button>{{ __('common.cancel') }}</flux:button></flux:modal.close>
-                    <flux:button variant="primary" wire:click="saveCategory">{{ __('common.save') }}</flux:button>
-                </div>
-            </flux:card.footer>
-        </flux:card>
+        <div class="bg-zinc-50/30 border border-zinc-900/15 p-2.5 rounded-2xl">
+            <div class="bg-zinc-50 rounded-xl ">
+                <flux:card body="inset" variant="soft">
+                    <flux:card.header>
+                        <flux:card.heading>
+                            {{ $editingCategoryId ? __('inventory.edit_category') : __('inventory.add_category') }}
+                        </flux:card.heading>
+                    </flux:card.header>
+                    <flux:card.body class="space-y-4">
+                        <flux:field>
+                            <flux:label>{{ __('inventory.category_name') }}</flux:label>
+                            <flux:input wire:model="categoryForm.name" required />
+                            <flux:error name="categoryForm.name" />
+                        </flux:field>
+                        <flux:toggle wire:model="categoryForm.is_active">{{ __('inventory.active') }}</flux:toggle>
+                    </flux:card.body>
+                    <flux:card.footer>
+                        <div class="flex justify-end gap-2">
+                            <flux:modal.close>
+                                <flux:button>{{ __('common.cancel') }}</flux:button>
+                            </flux:modal.close>
+                            <flux:button variant="primary" wire:click="saveCategory">{{ __('common.save') }}
+                            </flux:button>
+                        </div>
+                    </flux:card.footer>
+                </flux:card>
+            </div>
+        </div>
     </flux:modal>
 
     <flux:modal wire:model="confirmProductDelete" name="delete-product-confirm" variant="bare" class="max-w-md">
@@ -485,67 +513,82 @@ new class extends Component
     </flux:modal>
 
     <flux:modal wire:model="showMovementModal" name="stock-movement-form" variant="bare" class="md:w-lg">
-        <flux:card body="inset" variant="soft" class="border border-zinc-900/30 shadow-md shadow-zinc-800/5">
-            <flux:card.header>
-                <flux:card.heading>{{ __('inventory.record_movement') }}</flux:card.heading>
-            </flux:card.header>
-            <flux:card.body>
-                <form wire:submit="saveMovement" class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <flux:field>
-                        <flux:label>{{ __('inventory.movement_type') }}</flux:label>
-                        <flux:select wire:model.live="movementForm.type">
-                            <flux:select.option value="manual_increase">{{ __('inventory.manual_increase') }}</flux:select.option>
-                            <flux:select.option value="manual_decrease">{{ __('inventory.manual_decrease') }}</flux:select.option>
-                            <flux:select.option value="correction">{{ __('inventory.correction') }}</flux:select.option>
-                        </flux:select>
-                        <flux:error name="movementForm.type" />
-                    </flux:field>
-                    <flux:field>
-                        <flux:label>{{ __('inventory.quantity') }}</flux:label>
-                        <flux:input type="number" step="0.001" wire:model.live="movementForm.quantity" required />
-                        <flux:error name="movementForm.quantity" />
-                    </flux:field>
-                    @if ($movementForm['type'] === 'manual_decrease')
-                        <flux:field class="sm:col-span-2">
-                            <flux:label>{{ __('inventory.stock_batch') }}</flux:label>
-                            <flux:select wire:model="movementForm.stock_cost_layer_id">
-                                <flux:select.option value="">{{ __('inventory.use_fifo') }}</flux:select.option>
-                                @foreach ($this->availableCostLayers as $layer)
-                                    <flux:select.option value="{{ $layer['id'] }}">
-                                        {{ __('inventory.batch_option', ['received_at' => $layer['received_at'], 'quantity' => $layer['quantity'], 'unit_cost' => $layer['unit_cost']]) }}
+        <div class="bg-zinc-50/30 border border-zinc-900/15 p-2.5 rounded-2xl">
+            <div class="bg-zinc-50 rounded-xl ">
+                <flux:card body="inset" variant="soft"
+                    class="border border-zinc-900/30 shadow-md shadow-zinc-800/5">
+                    <flux:card.header>
+                        <flux:card.heading>{{ __('inventory.record_movement') }}</flux:card.heading>
+                    </flux:card.header>
+                    <flux:card.body>
+                        <form wire:submit="saveMovement" class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <flux:field>
+                                <flux:label>{{ __('inventory.movement_type') }}</flux:label>
+                                <flux:select wire:model.live="movementForm.type">
+                                    <flux:select.option value="manual_increase">{{ __('inventory.manual_increase') }}
                                     </flux:select.option>
-                                @endforeach
-                            </flux:select>
-                            <flux:error name="movementForm.stock_cost_layer_id" />
-                        </flux:field>
-                    @endif
-                    <flux:field class="sm:col-span-2">
-                        <flux:label>{{ __('inventory.reason') }}</flux:label>
-                        <flux:input wire:model="movementForm.reason" required />
-                        <flux:error name="movementForm.reason" />
-                    </flux:field>
-                    <flux:field class="sm:col-span-2">
-                        <flux:label>{{ __('inventory.note') }}</flux:label>
-                        <flux:textarea wire:model="movementForm.note" rows="2" />
-                        <flux:error name="movementForm.note" />
-                    </flux:field>
-                    <flux:field class="sm:col-span-2">
-                        <flux:label>{{ __('inventory.occurred_at') }}</flux:label>
-                        <flux:input type="datetime-local" wire:model.live="movementForm.occurred_at" required />
-                        <flux:error name="movementForm.occurred_at" />
-                    </flux:field>
-                    <div class="sm:col-span-2 rounded-lg border border-zinc-200 p-4 dark:border-zinc-700">
-                        <flux:text variant="muted">{{ __('inventory.projected_quantity') }}</flux:text>
-                        <flux:text class="font-mono text-xl">{{ $this->projectedQuantity() }}</flux:text>
-                    </div>
-                </form>
-            </flux:card.body>
-            <flux:card.footer>
-                <div class="flex justify-end gap-2">
-                    <flux:modal.close><flux:button>{{ __('common.cancel') }}</flux:button></flux:modal.close>
-                    <flux:button variant="primary" wire:click="saveMovement">{{ __('inventory.record_movement') }}</flux:button>
-                </div>
-            </flux:card.footer>
-        </flux:card>
+                                    <flux:select.option value="manual_decrease">{{ __('inventory.manual_decrease') }}
+                                    </flux:select.option>
+                                    <flux:select.option value="correction">{{ __('inventory.correction') }}
+                                    </flux:select.option>
+                                </flux:select>
+                                <flux:error name="movementForm.type" />
+                            </flux:field>
+                            <flux:field>
+                                <flux:label>{{ __('inventory.quantity') }}</flux:label>
+                                <flux:input type="number" step="0.001" wire:model.live="movementForm.quantity"
+                                    required />
+                                <flux:error name="movementForm.quantity" />
+                            </flux:field>
+                            @if ($movementForm['type'] === 'manual_decrease')
+                                <flux:field class="sm:col-span-2">
+                                    <flux:label>{{ __('inventory.stock_batch') }}</flux:label>
+                                    <flux:select wire:model="movementForm.stock_cost_layer_id">
+                                        <flux:select.option value="">{{ __('inventory.use_fifo') }}
+                                        </flux:select.option>
+                                        @foreach ($this->availableCostLayers as $layer)
+                                            <flux:select.option value="{{ $layer['id'] }}">
+                                                {{ __('inventory.batch_option', ['received_at' => $layer['received_at'], 'quantity' => $layer['quantity'], 'unit_cost' => $layer['unit_cost']]) }}
+                                            </flux:select.option>
+                                        @endforeach
+                                    </flux:select>
+                                    <flux:error name="movementForm.stock_cost_layer_id" />
+                                </flux:field>
+                            @endif
+                            <flux:field class="sm:col-span-2">
+                                <flux:label>{{ __('inventory.reason') }}</flux:label>
+                                <flux:input wire:model="movementForm.reason" required />
+                                <flux:error name="movementForm.reason" />
+                            </flux:field>
+                            <flux:field class="sm:col-span-2">
+                                <flux:label>{{ __('inventory.note') }}</flux:label>
+                                <flux:textarea wire:model="movementForm.note" rows="2" />
+                                <flux:error name="movementForm.note" />
+                            </flux:field>
+                            <flux:field class="sm:col-span-2">
+                                <flux:label>{{ __('inventory.occurred_at') }}</flux:label>
+                                <flux:input type="datetime-local" wire:model.live="movementForm.occurred_at"
+                                    required />
+                                <flux:error name="movementForm.occurred_at" />
+                            </flux:field>
+                            <div class="sm:col-span-2 rounded-lg border border-zinc-200 p-4 dark:border-zinc-700">
+                                <flux:text variant="muted">{{ __('inventory.projected_quantity') }}</flux:text>
+                                <flux:text class="font-mono text-xl">{{ $this->projectedQuantity() }}</flux:text>
+                            </div>
+                        </form>
+                    </flux:card.body>
+                    <flux:card.footer>
+                        <div class="flex justify-end gap-2">
+                            <flux:modal.close>
+                                <flux:button>{{ __('common.cancel') }}</flux:button>
+                            </flux:modal.close>
+                            <flux:button variant="primary" wire:click="saveMovement">
+                                {{ __('inventory.record_movement') }}
+                            </flux:button>
+                        </div>
+                    </flux:card.footer>
+                </flux:card>
+            </div>
+        </div>
     </flux:modal>
 </div>
